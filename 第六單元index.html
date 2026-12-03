@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>星願童話王國｜扇形幾何魔法冒險 50 題</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Zen Maru Gothic & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment-bg: #FFFDF7;
+      --magic-purple: #7C3AED;
+      --rose-pink: #EC4899;
+      --forest-mint: #10B981;
+      --gold-amber: #F59E0B;
+      --royal-ink: #3B2F4A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+    }
+
+    body {
+      background-color: var(--parchment-bg);
+      background-image:
+        radial-gradient(#FDE68A 2.2px, transparent 2.2px),
+        radial-gradient(#DDD6FE 2.2px, #FFFDF7 2.2px);
+      background-size: 46px 46px;
+      background-position: 0 0, 23px 23px;
+      color: var(--royal-ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    /* 童話魔法立體按鈕 */
+    .btn-magic {
+      transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+      box-shadow: 0 5px 0 rgba(59, 47, 74, 0.24);
+    }
+    .btn-magic:active:not(:disabled) {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 rgba(59, 47, 74, 0.24);
+    }
+    .btn-magic:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 直式分數 HTML 排版 */
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.05;
+      font-weight: 900;
+    }
+    .frac-num {
+      border-bottom: 2.5px solid currentColor;
+      padding: 0 4px 1px 4px;
+      font-size: 0.88em;
+    }
+    .frac-den {
+      padding: 1px 4px 0 4px;
+      font-size: 0.88em;
+    }
+    .mixed-num {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+    }
+
+    /* 星光閃爍背景微粒 */
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(0.7) rotate(0deg); opacity: 0.25; }
+      50% { transform: scale(1.25) rotate(20deg); opacity: 0.85; }
+    }
+    .magic-star {
+      position: fixed;
+      pointer-events: none;
+      z-index: 0;
+      animation: starTwinkle ease-in-out infinite;
+    }
+
+    /* 角色漂浮 */
+    @keyframes fairyFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+    .animate-fairy {
+      animation: fairyFloat 3.2s ease-in-out infinite;
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      50% { transform: translateX(8px); }
+      75% { transform: translateX(-5px); }
+    }
+    .animate-shake {
+      animation: shakeGentle 0.4s ease-in-out;
+    }
+
+    /* 魔法羊皮紙計算畫布 */
+    .parchment-grid-canvas {
+      background-color: #FFFDF5;
+      background-image:
+        linear-gradient(to right, #FDE68A 1px, transparent 1px),
+        linear-gradient(to bottom, #FDE68A 1px, transparent 1px);
+      background-size: 24px 24px;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C4B5FD;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+
+  <!-- 背景魔法星光微粒層 -->
+  <div id="stars-layer" class="fixed inset-0 pointer-events-none overflow-hidden z-0"></div>
+
+  <!-- ==================== 頂部魔法城堡導覽列 ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b-4 border-[#A78BFA] px-3 sm:px-5 py-2.5 shadow-md">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <!-- 品牌標題 -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="goHomeOrMap()">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#7C3AED] to-[#EC4899] border-2 border-[#3B2F4A] flex items-center justify-center text-2xl shadow-xs">
+          🏰
+        </div>
+        <div>
+          <h1 class="text-base sm:text-xl font-black text-[#5B21B6] leading-tight">
+            星願童話王國｜扇形幾何魔法冒險
+          </h1>
+          <p class="text-[11px] sm:text-xs font-bold text-[#7C3AED]">
+            南一版 6 上第 6 單元・扇形的周長和面積 (50 題全收錄)
+          </p>
+        </div>
+      </div>
+
+      <!-- 右側工具與錯題魔法書入口 -->
+      <div class="flex items-center gap-2 sm:gap-2.5">
+        <div id="nav-hero-badge" class="hidden items-center gap-2 bg-[#F5F3FF] border-2 border-[#8B5CF6] px-2.5 py-1 rounded-2xl">
+          <span id="nav-avatar" class="text-xl">🍰</span>
+          <div class="text-xs font-extrabold leading-tight">
+            <div id="nav-hero-name" class="text-[#4C1D95] max-w-[95px] sm:max-w-none truncate">童話勇者</div>
+            <div class="text-[#7C3AED]">已點亮 <span id="nav-solved-count" class="text-[#DB2777] font-black">0</span>/50</div>
+          </div>
+        </div>
+
+        <button id="btn-grimoire" onclick="openGrimoireModal()"
+          class="hidden btn-magic relative bg-[#FDF2F8] hover:bg-[#FCE7F3] text-[#BE185D] border-2 border-[#EC4899] px-3 py-2 rounded-2xl font-black text-xs sm:text-sm items-center gap-1.5">
+          <span>📖</span>
+          <span class="hidden sm:inline">錯題魔法書</span>
+          <span class="sm:hidden">錯題書</span>
+          <span id="grimoire-badge-count" class="bg-[#EC4899] text-white text-xs font-black px-2 py-0.5 rounded-full">0</span>
+        </button>
+
+        <button id="btn-scratchpad" onclick="toggleScratchpad()"
+          class="hidden btn-magic bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border-2 border-[#F59E0B] px-3 py-2 rounded-2xl font-black text-xs sm:text-sm items-center gap-1">
+          <span>✏️</span>
+          <span class="hidden md:inline">羊皮紙計算</span>
+        </button>
+
+        <button id="btn-sound" onclick="toggleSound()" aria-label="切換音效"
+          class="btn-magic bg-[#F5F3FF] hover:bg-[#EDE9FE] border-2 border-[#8B5CF6] w-10 h-10 sm:w-11 sm:h-11 rounded-2xl flex items-center justify-center text-lg sm:text-xl">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== 主內容舞台 ==================== -->
+  <main class="relative z-10 flex-1 max-w-6xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 flex flex-col justify-center">
+
+    <!-- 畫面 1：童話王國啟程大廳 -->
+    <section id="screen-welcome" class="animate-pop max-w-2xl mx-auto w-full">
+      <div class="bg-white/95 backdrop-blur-xs rounded-[2.2rem] border-4 border-[#7C3AED] p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+        <div class="text-center mb-6">
+          <span class="inline-block bg-gradient-to-r from-[#7C3AED] to-[#EC4899] text-white font-black text-xs sm:text-sm px-4 py-1.5 rounded-full border-2 border-[#3B2F4A] mb-3">
+            ✨ 南一版國小數學 6 上第 6 單元・扇形的周長和面積 ✨
+          </span>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#4C1D95] mb-2">
+            開啟扇形幾何魔法冒險！
+          </h2>
+          <p class="text-sm sm:text-base text-[#5B4B6A] font-bold">
+            全王國共 50 道精選幾何試煉（附動態圖解），答錯自動封印進「📖 錯題魔法書」供隨時淨化！
+          </p>
+        </div>
+
+        <!-- 班級座號與勇者姓名（選填） -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
+          <div>
+            <label class="block text-sm font-black text-[#4C1D95] mb-1">🏫 班級（選填）</label>
+            <input id="input-class" type="text" maxlength="8" placeholder="例：601"
+              class="w-full px-4 py-3 rounded-2xl border-3 border-[#DDD6FE] bg-[#FAF8FF] text-lg font-bold focus:outline-none focus:border-[#7C3AED]" />
+          </div>
+          <div>
+            <label class="block text-sm font-black text-[#4C1D95] mb-1">🔢 座號（選填）</label>
+            <input id="input-seat" type="text" maxlength="6" placeholder="例：07"
+              class="w-full px-4 py-3 rounded-2xl border-3 border-[#DDD6FE] bg-[#FAF8FF] text-lg font-bold focus:outline-none focus:border-[#7C3AED]" />
+          </div>
+          <div>
+            <label class="block text-sm font-black text-[#4C1D95] mb-1">👑 童話勇者姓名（選填）</label>
+            <input id="input-name" type="text" maxlength="12" placeholder="例：星願騎士"
+              class="w-full px-4 py-3 rounded-2xl border-3 border-[#DDD6FE] bg-[#FAF8FF] text-lg font-bold focus:outline-none focus:border-[#7C3AED]" />
+          </div>
+        </div>
+
+        <!-- 選擇童話夥伴 -->
+        <div class="mb-7">
+          <label class="block text-sm font-black text-[#4C1D95] mb-2.5 text-center">
+            🧚‍♀️ 選擇你的童話冒險夥伴
+          </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="avatar-selector">
+            <button type="button" onclick="selectAvatar('🍰')" data-avatar="🍰"
+              class="avatar-card btn-magic bg-[#FDF2F8] border-4 border-[#EC4899] rounded-3xl p-3 flex flex-col items-center ring-4 ring-[#F472B6]/40">
+              <span class="text-4xl sm:text-5xl mb-1 animate-fairy">🍰</span>
+              <span class="font-black text-sm sm:text-base text-[#831843]">糖果公主</span>
+            </button>
+
+            <button type="button" onclick="selectAvatar('🧙‍♂️')" data-avatar="🧙‍♂️"
+              class="avatar-card btn-magic bg-[#F5F3FF] border-4 border-[#CBD5E1] rounded-3xl p-3 flex flex-col items-center">
+              <span class="text-4xl sm:text-5xl mb-1">🧙‍♂️</span>
+              <span class="font-black text-sm sm:text-base text-[#4C1D95]">星光法師</span>
+            </button>
+
+            <button type="button" onclick="selectAvatar('🦄')" data-avatar="🦄"
+              class="avatar-card btn-magic bg-[#FFFBEB] border-4 border-[#CBD5E1] rounded-3xl p-3 flex flex-col items-center">
+              <span class="text-4xl sm:text-5xl mb-1">🦄</span>
+              <span class="font-black text-sm sm:text-base text-[#92400E]">獨角獸騎士</span>
+            </button>
+
+            <button type="button" onclick="selectAvatar('🦊')" data-avatar="🦊"
+              class="avatar-card btn-magic bg-[#ECFDF5] border-4 border-[#CBD5E1] rounded-3xl p-3 flex flex-col items-center">
+              <span class="text-4xl sm:text-5xl mb-1">🦊</span>
+              <span class="font-black text-sm sm:text-base text-[#065F46]">森林小狐狸</span>
+            </button>
+          </div>
+        </div>
+
+        <button onclick="enterKingdomMap()"
+          class="btn-magic w-full py-4 rounded-2xl bg-gradient-to-r from-[#7C3AED] via-[#9333EA] to-[#EC4899] text-white font-black text-xl sm:text-2xl border-3 border-[#3B2F4A] flex items-center justify-center gap-2.5">
+          <span>🏰</span>
+          <span>推開城堡大門！進入童話王國地圖</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 畫面 2：五大童話王國關卡地圖 -->
+    <section id="screen-map" class="hidden animate-pop w-full">
+      <!-- 勇者進度儀表與快速模式按鈕 -->
+      <div class="bg-white/95 rounded-3xl border-4 border-[#7C3AED] p-4 sm:p-5 mb-6 shadow-lg">
+        <div class="flex flex-col lg:flex-row items-center justify-between gap-4 mb-3.5">
+          <div class="flex items-center gap-3.5">
+            <div id="map-avatar" class="w-16 h-16 rounded-2xl bg-[#FDF2F8] border-3 border-[#EC4899] flex items-center justify-center text-4xl shrink-0 animate-fairy">
+              🍰
+            </div>
+            <div>
+              <h2 id="map-greeting" class="text-lg sm:text-xl font-black text-[#4C1D95]">
+                歡迎來到星願童話王國！選擇一座王國開始挑戰吧！
+              </h2>
+              <p class="text-xs sm:text-sm font-bold text-[#6B5B7B]">
+                圓周率皆以 3.14 計算；可逐關冒險、挑戰「全 50 題總試煉」，或進入「📖 錯題魔法書」淨化錯題！
+              </p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 w-full lg:w-auto justify-end">
+            <button onclick="startAll50Practice()"
+              class="btn-magic bg-[#10B981] hover:bg-[#059669] text-white border-2 border-[#3B2F4A] px-3.5 py-2.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5">
+              <span>⚔️</span>
+              <span>全 50 題總挑戰</span>
+            </button>
+
+            <button onclick="startGrimoirePractice()"
+              class="btn-magic bg-[#EC4899] hover:bg-[#DB2777] text-white border-2 border-[#3B2F4A] px-3.5 py-2.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🚨</span>
+              <span>錯題淨化特訓 (<span id="map-mistake-count">0</span>題)</span>
+            </button>
+
+            <button onclick="openCertificate()"
+              class="btn-magic bg-[#F59E0B] hover:bg-[#D97706] text-white border-2 border-[#3B2F4A] px-3.5 py-2.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🏆</span>
+              <span>童話勇者證書</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 星願魔法水晶進度條 -->
+        <div class="bg-[#F5F3FF] border-2 border-[#DDD6FE] rounded-2xl px-4 py-2.5">
+          <div class="flex items-center justify-between text-xs sm:text-sm font-black text-[#4C1D95] mb-1.5">
+            <span>🔮 星願魔法陣點亮進度：<span id="kingdom-solved-num">0</span> / 50 題</span>
+            <span>全王國精熟度：<span id="kingdom-mastery-pct">0%</span></span>
+          </div>
+          <div class="w-full h-3.5 bg-white rounded-full overflow-hidden border border-[#C4B5FD]">
+            <div id="kingdom-progress-bar" class="h-full bg-gradient-to-r from-[#7C3AED] via-[#EC4899] to-[#F59E0B] transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 五大童話王國關卡卡片網格 -->
+      <div id="kingdoms-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+    </section>
+
+    <!-- 畫面 3：童話幾何試煉答題畫面 -->
+    <section id="screen-quiz" class="hidden animate-pop w-full max-w-4xl mx-auto">
+      <!-- 頂部進度列 -->
+      <div class="bg-white/95 rounded-3xl border-4 border-[#7C3AED] p-3.5 sm:p-4 mb-4 shadow-md flex flex-wrap items-center justify-between gap-3">
+        <button onclick="returnToMap()"
+          class="btn-magic bg-[#F5F3FF] hover:bg-[#EDE9FE] text-[#4C1D95] border-2 border-[#8B5CF6] px-3.5 py-2 rounded-2xl font-black text-sm flex items-center gap-1.5">
+          <span>🗺️</span>
+          <span>返回王國地圖</span>
+        </button>
+
+        <div class="flex items-center gap-2">
+          <span id="quiz-realm-icon" class="text-2xl sm:text-3xl">🏰</span>
+          <div>
+            <div id="quiz-realm-title" class="font-black text-base sm:text-lg text-[#4C1D95]">糖果屋餅乾工坊</div>
+            <div id="quiz-realm-sub" class="text-xs font-bold text-[#7C3AED]">扇形要素、圓心角與弧長計算</div>
+          </div>
+        </div>
+
+        <span id="quiz-counter-badge" class="bg-[#4C1D95] text-white px-3.5 py-1.5 rounded-full font-black text-xs sm:text-sm">
+          第 1 / 10 題
+        </span>
+      </div>
+
+      <!-- 題目魔法書卡片 -->
+      <div id="quiz-card" class="bg-white rounded-[2.2rem] border-4 border-[#3B2F4A] p-5 sm:p-7 shadow-xl relative">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="quiz-q-tag" class="bg-[#F5F3FF] text-[#5B21B6] border-2 border-[#A78BFA] px-3.5 py-1 rounded-full font-black text-xs sm:text-sm">
+              題號 #Q01
+            </span>
+            <span id="quiz-mistake-warning" class="hidden bg-[#FDF2F8] text-[#BE185D] border-2 border-[#EC4899] px-3 py-1 rounded-full font-black text-xs">
+              📖 錯題魔法書封印中
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button onclick="toggleScratchpad()"
+              class="btn-magic bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#B45309] border-2 border-[#F59E0B] px-3 py-1.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1">
+              <span>✏️</span>
+              <span>羊皮紙計算</span>
+            </button>
+
+            <button onclick="toggleHint()"
+              class="btn-magic bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#065F46] border-2 border-[#10B981] px-3.5 py-1.5 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1">
+              <span>🧚‍♀️</span>
+              <span>魔法精靈提示</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 魔法精靈提示框 -->
+        <div id="hint-box" class="hidden mb-5 bg-[#ECFDF5] border-3 border-dashed border-[#10B981] rounded-2xl p-4 text-sm sm:text-base text-[#065F46] font-bold">
+          <div class="flex items-start gap-2.5">
+            <span class="text-2xl shrink-0">🧚‍♀️</span>
+            <div>
+              <div class="font-black text-[#047857] mb-0.5">魔法精靈悄悄提示（圓周率 ＝ 3.14）：</div>
+              <div id="hint-text" class="leading-relaxed"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 動態 SVG 幾何圖形展示台 -->
+        <div id="quiz-visual" class="hidden mb-4 bg-[#FAF8FF] border-2 border-[#E9D5FF] rounded-2xl p-3 flex flex-col items-center justify-center"></div>
+
+        <!-- 題目文字區 -->
+        <div class="mb-6 bg-[#FFFDF7] border-2 border-[#FDE68A] rounded-2xl p-4 sm:p-5">
+          <div id="quiz-question-text" class="text-lg sm:text-2xl font-black text-[#3B2F4A] leading-loose">
+            題目載入中...
+          </div>
+        </div>
+
+        <!-- 四個選項按鈕 -->
+        <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-4 mb-4"></div>
+
+        <!-- 即時作答回饋與詳細算式解析區 -->
+        <div id="feedback-box" class="hidden mt-5 rounded-3xl border-3 p-4 sm:p-5 animate-pop">
+          <div class="flex items-start gap-3">
+            <div id="feedback-emoji" class="text-3xl sm:text-4xl shrink-0">✨</div>
+            <div class="flex-1 min-w-0">
+              <h4 id="feedback-title" class="text-lg sm:text-xl font-black mb-1">答對了！</h4>
+              <div id="feedback-explanation" class="text-sm sm:text-base font-bold leading-loose bg-white/95 p-3.5 sm:p-4 rounded-2xl border border-black/10 mt-2">
+                詳解內容
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex justify-end">
+            <button id="btn-next-q" onclick="nextQuestion()"
+              class="btn-magic bg-[#7C3AED] hover:bg-[#6D28D9] text-white border-2 border-[#3B2F4A] px-6 py-3 rounded-2xl font-black text-base sm:text-lg flex items-center gap-2">
+              <span id="btn-next-q-text">下一題</span>
+              <span>➡️</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 畫面 4：星願童話王國幾何勇者證書 -->
+    <section id="screen-certificate" class="hidden animate-pop max-w-3xl mx-auto w-full">
+      <div class="bg-white rounded-[2.2rem] border-8 border-double border-[#7C3AED] p-5 sm:p-9 shadow-2xl relative overflow-hidden">
+        <div class="text-center border-b-2 border-dashed border-[#DDD6FE] pb-5 mb-6">
+          <div class="inline-flex items-center gap-2 bg-[#F5F3FF] text-[#5B21B6] px-4 py-1 rounded-full font-black text-xs sm:text-sm mb-2">
+            <span>👑</span>
+            <span>南一版國小數學 6 上第 6 單元・扇形的周長和面積 50 題認證</span>
+            <span>👑</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-black text-[#4C1D95] tracking-wide">
+            星願童話王國幾何勇者證書
+          </h2>
+        </div>
+
+        <!-- 勇者資料與總成績 -->
+        <div class="bg-[#FAF8FF] border-3 border-[#DDD6FE] rounded-3xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+          <div class="flex items-center gap-4">
+            <div id="cert-avatar" class="w-16 h-16 sm:w-20 sm:h-20 rounded-full bg-white border-3 border-[#EC4899] flex items-center justify-center text-4xl sm:text-5xl shrink-0">
+              🍰
+            </div>
+            <div>
+              <div class="text-xs font-extrabold text-[#7C3AED]">童話勇者資料</div>
+              <div class="text-xl sm:text-2xl font-black text-[#4C1D95]">
+                <span id="cert-class-seat">六年級</span>　<span id="cert-name">星願騎士</span>
+              </div>
+              <div class="text-xs sm:text-sm font-bold text-[#5B4B6A] mt-0.5">
+                結算日期：<span id="cert-date">2026/12/03</span> ｜ 魔法書待淨化錯題：<span id="cert-mistake-num" class="text-[#DB2777] font-black">0</span> 題
+              </div>
+            </div>
+          </div>
+
+          <div class="text-center bg-white px-5 py-3 rounded-2xl border-2 border-[#7C3AED] shrink-0">
+            <div class="text-xs font-extrabold text-[#7C3AED]">總答對率 / 點亮題數</div>
+            <div class="text-2xl sm:text-3xl font-black text-[#4C1D95]">
+              <span id="cert-accuracy-pct">0%</span> <span class="text-sm text-[#6B7280]">(<span id="cert-solved">0</span>/50)</span>
+            </div>
+            <div id="cert-rank" class="text-xs font-black text-[#EC4899] mt-0.5">見習幾何學徒</div>
+          </div>
+        </div>
+
+        <!-- 五大童話王國掌握度與星等 -->
+        <div class="mb-6">
+          <h3 class="font-black text-base sm:text-lg text-[#4C1D95] mb-3 flex items-center gap-2">
+            <span>🌟</span>
+            <span>五大童話王國星等與掌握度紀錄</span>
+          </h3>
+          <div id="cert-realms-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- 截圖交作業提醒 -->
+        <div class="bg-[#FFFBEB] border-3 border-dashed border-[#F59E0B] rounded-2xl p-4 mb-6 flex items-start gap-3">
+          <span class="text-2xl sm:text-3xl shrink-0">📸</span>
+          <div class="text-xs sm:text-sm font-black text-[#92400E] leading-relaxed">
+            交作業小提醒：請先開啟「📖 錯題魔法書」進行錯題淨化特訓，完成後直接使用平板「螢幕截圖」這張童話勇者證書回傳給老師喔！
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-3">
+          <button onclick="openGrimoireModal()"
+            class="btn-magic bg-[#EC4899] text-white border-2 border-[#3B2F4A] px-4 py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+            <span>📖</span>
+            <span>開啟錯題魔法書</span>
+          </button>
+          <button onclick="returnToMap()"
+            class="btn-magic bg-[#7C3AED] text-white border-2 border-[#3B2F4A] px-5 py-3 rounded-2xl font-black text-sm sm:text-base flex items-center gap-1.5">
+            <span>🗺️</span>
+            <span>返回王國地圖</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== 📖 錯題魔法書 (Error Grimoire Modal) ==================== -->
+  <div id="grimoire-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-[2rem] border-4 border-[#EC4899] w-full max-w-4xl max-h-[88vh] shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="bg-gradient-to-r from-[#FDF2F8] to-[#FCE7F3] px-4 sm:px-6 py-4 border-b-2 border-[#EC4899] flex flex-wrap items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">📖</span>
+          <div>
+            <h3 class="font-black text-lg sm:text-xl text-[#9D174D]">
+              錯題魔法書（待淨化封印：<span id="modal-mistake-total">0</span> 題）
+            </h3>
+            <p class="text-xs sm:text-sm font-bold text-[#BE185D]">
+              答錯的題目會自動封印在此！點擊「🚨 開啟錯題淨化特訓」，答對即解除封印並自動移除！
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="startGrimoirePractice()" id="modal-btn-start-practice"
+            class="btn-magic bg-[#EC4899] hover:bg-[#DB2777] text-white border-2 border-[#3B2F4A] px-4 py-2 rounded-2xl font-black text-xs sm:text-sm flex items-center gap-1.5">
+            <span>🚨</span>
+            <span>開啟錯題淨化特訓</span>
+          </button>
+          <button onclick="closeGrimoireModal()"
+            class="btn-magic bg-white hover:bg-gray-100 text-[#3B2F4A] border-2 border-gray-300 px-3.5 py-2 rounded-2xl font-black text-xs sm:text-sm">
+            ✖️ 關閉
+          </button>
+        </div>
+      </div>
+
+      <!-- 關卡篩選與複製清單 -->
+      <div class="bg-[#FFF9FC] px-4 py-2.5 border-b border-[#FBCFE8] flex flex-wrap items-center justify-between gap-2 shrink-0">
+        <div id="grimoire-filter-tabs" class="flex overflow-x-auto gap-1.5"></div>
+        <button onclick="copyMistakesSummary()"
+          class="text-xs font-black bg-white hover:bg-gray-50 text-[#5B21B6] border-2 border-[#DDD6FE] px-3 py-1.5 rounded-xl shrink-0">
+          📋 複製錯題清單
+        </button>
+      </div>
+
+      <!-- 錯題列表 -->
+      <div id="grimoire-list-container" class="p-4 sm:p-5 overflow-y-auto space-y-4 flex-1 bg-[#FFFDFB]"></div>
+    </div>
+  </div>
+
+  <!-- ==================== ✏️ 平板魔法羊皮紙計算畫布 Modal ==================== -->
+  <div id="scratchpad-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-white rounded-3xl border-4 border-[#F59E0B] w-full max-w-3xl shadow-2xl flex flex-col overflow-hidden animate-pop">
+      <div class="bg-[#FFFBEB] px-4 py-3 border-b-2 border-[#F59E0B] flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="text-2xl">✏️</span>
+          <div>
+            <h3 class="font-black text-base sm:text-lg text-[#92400E]">魔法羊皮紙計算畫布</h3>
+            <p class="text-xs font-bold text-[#B45309]">支援畫筆粗細切換、魔法墨水顏色、橡皮擦與清除重畫</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- 顏色 -->
+          <button id="pen-purple" onclick="setPenColor('#5B21B6', 'pen-purple')" class="tool-btn w-7 h-7 rounded-full bg-[#5B21B6] border-2 border-white shadow ring-3 ring-[#F59E0B]" title="魔法紫"></button>
+          <button id="pen-pink" onclick="setPenColor('#DB2777', 'pen-pink')" class="tool-btn w-7 h-7 rounded-full bg-[#DB2777] border-2 border-white shadow" title="玫瑰粉"></button>
+          <button id="pen-green" onclick="setPenColor('#059669', 'pen-green')" class="tool-btn w-7 h-7 rounded-full bg-[#059669] border-2 border-white shadow" title="森林綠"></button>
+          <!-- 粗細 -->
+          <button id="size-thin" onclick="setPenSize(3, 'size-thin')" class="size-btn bg-[#FEF3C7] border-2 border-[#F59E0B] px-2 py-1 rounded-lg font-black text-xs text-[#92400E]">細筆</button>
+          <button id="size-thick" onclick="setPenSize(6, 'size-thick')" class="size-btn bg-white border-2 border-gray-300 px-2 py-1 rounded-lg font-black text-xs text-[#3B2F4A]">粗筆</button>
+          <!-- 橡皮擦與清除 -->
+          <button id="tool-eraser" onclick="activateEraser()" class="tool-btn btn-magic bg-white hover:bg-gray-100 text-[#3B2F4A] border-2 border-gray-300 px-2.5 py-1 rounded-xl font-black text-xs">
+            🧽 橡皮擦
+          </button>
+          <button onclick="clearScratchpad()"
+            class="btn-magic bg-[#FCE7F3] text-[#BE185D] border-2 border-[#EC4899] px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm">
+            🗑️ 清除
+          </button>
+          <button onclick="toggleScratchpad()"
+            class="btn-magic bg-white text-[#3B2F4A] border-2 border-gray-300 px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm">
+            ✖️ 關閉
+          </button>
+        </div>
+      </div>
+      <div id="scratchpad-container" class="w-full h-[55vh] sm:h-[60vh] relative">
+        <canvas id="scratchpad-canvas" class="parchment-grid-canvas w-full h-full block"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- 友善 Toast 提示框（取代 alert） -->
+  <div id="toast-box" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#4C1D95] text-white px-5 py-3 rounded-2xl shadow-xl font-bold text-sm sm:text-base flex items-center gap-2 animate-pop">
+    <span>✨</span>
+    <span id="toast-text">提示訊息</span>
+  </div>
+
+  <!-- ==================== JavaScript 動態 SVG 幾何渲染器與 50 題庫 ==================== -->
+  <script>
+    // ==================== 1. 分數 HTML 排版輔助函式 (.frac) ====================
+    function f(num, den, whole = null) {
+      const fracHtml = `<span class="frac"><span class="frac-num">${num}</span><span class="frac-den">${den}</span></span>`;
+      if (whole !== null) {
+        return `<span class="mixed-num"><span>${whole}</span>${fracHtml}</span>`;
+      }
+      return fracHtml;
+    }
+
+    // ==================== 2. 動態 SVG 幾何圖形渲染器 ====================
+    function renderSectorSVG({ deg = 90, rLabel = '10cm', dLabel = null, color = '#F472B6', showAngle = true, highlightArc = false, extraNote = '' }) {
+      const cx = 105, cy = 95, r = 64;
+      const rad = (deg * Math.PI) / 180;
+      const x1 = cx + r;
+      const y1 = cy;
+      const x2 = cx + r * Math.cos(-rad);
+      const y2 = cy + r * Math.sin(-rad);
+      const largeArc = deg > 180 ? 1 : 0;
+
+      const sectorPath = deg === 360
+        ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" fill-opacity="0.35" stroke="#3B2F4A" stroke-width="2.5"/>`
+        : `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 0 ${x2} ${y2} Z" fill="${color}" fill-opacity="0.38" stroke="#3B2F4A" stroke-width="2.5"/>`;
+
+      const arcHighlight = highlightArc
+        ? `<path d="M ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 0 ${x2} ${y2}" fill="none" stroke="#DB2777" stroke-width="5" stroke-linecap="round"/>`
+        : '';
+
+      const dashCircle = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+
+      return `
+        <svg viewBox="0 0 220 185" class="h-40 sm:h-44 w-auto">
+          ${dashCircle}
+          ${sectorPath}
+          ${arcHighlight}
+          <circle cx="${cx}" cy="${cy}" r="3.5" fill="#3B2F4A"/>
+          ${showAngle && deg < 360 ? `<text x="${cx + 12}" y="${cy - 10}" font-size="12" font-weight="900" fill="#5B21B6">${deg}°</text>` : ''}
+          ${dLabel
+            ? `<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="13" font-weight="900" fill="#3B2F4A">直徑 ${dLabel}</text>`
+            : `<text x="${cx + r / 2}" y="${cy + 17}" text-anchor="middle" font-size="13" font-weight="900" fill="#3B2F4A">${rLabel}</text>`}
+          ${extraNote ? `<text x="${cx}" y="176" text-anchor="middle" font-size="11" font-weight="800" fill="#6B21A8">${extraNote}</text>` : ''}
+        </svg>`;
+    }
+
+    function renderTetherSVG({ shape = 'square', sideLabel = '14m', side2Label = '8m', ropeLabel = '10m', mode = 'simple' }) {
+      if (mode === 'corner_wrap_rect') {
+        // 課本 P.88 例2 / 習作 P.61 例2：長方形轉角繞繩
+        return `
+          <svg viewBox="0 0 260 175" class="h-40 sm:h-44 w-auto">
+            <path d="M 165 20 A 68 68 0 1 1 97 88 L 165 88 Z" fill="#34D399" fill-opacity="0.35" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M 165 136 A 20 20 0 0 1 145 156 L 145 136 Z" fill="#FBBF24" fill-opacity="0.55" stroke="#D97706" stroke-width="2"/>
+            <rect x="45" y="88" width="120" height="48" fill="#FDE68A" stroke="#3B2F4A" stroke-width="2.5"/>
+            <text x="105" y="116" text-anchor="middle" font-size="12" font-weight="900" fill="#78350F">建築物 (${sideLabel}×${side2Label})</text>
+            <line x1="165" y1="88" x2="165" y2="20" stroke="#DC2626" stroke-width="3"/>
+            <circle cx="165" cy="88" r="4" fill="#DC2626"/>
+            <text x="192" y="54" font-size="12" font-weight="900" fill="#DC2626">繩長 ${ropeLabel}</text>
+            <text x="180" y="153" font-size="11" font-weight="900" fill="#B45309">多出轉角 1/4 圓</text>
+          </svg>`;
+      }
+      if (mode === 'double_wrap_square') {
+        // 課本 P.88 補充題：正方形穀倉兩側繞繩
+        return `
+          <svg viewBox="0 0 250 180" class="h-40 sm:h-44 w-auto">
+            <path d="M 125 25 A 65 65 0 1 1 60 90 L 125 90 Z" fill="#34D399" fill-opacity="0.35" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+            <path d="M 60 90 A 22 22 0 0 0 82 112 L 82 90 Z" fill="#FBBF24" fill-opacity="0.55" stroke="#D97706" stroke-width="2"/>
+            <path d="M 125 155 A 22 22 0 0 1 103 133 L 125 133 Z" fill="#FBBF24" fill-opacity="0.55" stroke="#D97706" stroke-width="2"/>
+            <rect x="82" y="90" width="43" height="43" fill="#FBCFE8" stroke="#3B2F4A" stroke-width="2.5"/>
+            <text x="103" y="115" text-anchor="middle" font-size="11" font-weight="900" fill="#831843">穀倉${sideLabel}</text>
+            <line x1="125" y1="90" x2="175" y2="48" stroke="#DC2626" stroke-width="3"/>
+            <circle cx="125" cy="90" r="4" fill="#DC2626"/>
+            <text x="188" y="45" font-size="12" font-weight="900" fill="#DC2626">繩 ${ropeLabel}</text>
+          </svg>`;
+      }
+      if (shape === 'triangle') {
+        // 習作 P.61 例3：正三角形馬舍角落
+        return `
+          <svg viewBox="0 0 250 175" class="h-40 sm:h-44 w-auto">
+            <path d="M 105 115 L 55 115 A 50 50 0 1 0 130 72 Z" fill="#34D399" fill-opacity="0.38" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+            <polygon points="35,115 105,115 70,54" fill="#DDD6FE" stroke="#3B2F4A" stroke-width="2.5"/>
+            <text x="70" y="98" text-anchor="middle" font-size="11" font-weight="900" fill="#4C1D95">正△ ${sideLabel}</text>
+            <line x1="105" y1="115" x2="152" y2="98" stroke="#DC2626" stroke-width="3"/>
+            <circle cx="105" cy="115" r="4" fill="#DC2626"/>
+            <text x="182" y="95" font-size="12" font-weight="900" fill="#DC2626">繩長 ${ropeLabel}</text>
+          </svg>`;
+      }
+      // 基本正方形/長方形角落 3/4 圓
+      return `
+        <svg viewBox="0 0 240 175" class="h-40 sm:h-44 w-auto">
+          <path d="M 110 25 A 62 62 0 1 0 172 87 L 110 87 Z" fill="#34D399" fill-opacity="0.38" stroke="#059669" stroke-width="2" stroke-dasharray="4 3"/>
+          <rect x="110" y="87" width="68" height="62" fill="#FDE68A" stroke="#3B2F4A" stroke-width="2.5"/>
+          <text x="144" y="122" text-anchor="middle" font-size="12" font-weight="900" fill="#78350F">${sideLabel}</text>
+          <line x1="110" y1="87" x2="110" y2="25" stroke="#DC2626" stroke-width="3"/>
+          <circle cx="110" cy="87" r="4" fill="#DC2626"/>
+          <text x="82" y="55" font-size="12" font-weight="900" fill="#DC2626">繩 ${ropeLabel}</text>
+        </svg>`;
+    }
+
+    // ==================== 3. 背景星光生成與 Web Audio 魔法音效 ====================
+    (function createMagicStars() {
+      const layer = document.getElementById('stars-layer');
+      const icons = ['✨', '⭐', '🌸', '💫'];
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('div');
+        s.className = 'magic-star text-base sm:text-xl';
+        s.textContent = icons[i % icons.length];
+        s.style.left = `${Math.random() * 96}%`;
+        s.style.top = `${Math.random() * 92}%`;
+        s.style.animationDuration = `${Math.random() * 3 + 2.5}s`;
+        s.style.animationDelay = `${Math.random() * 3}s`;
+        layer.appendChild(s);
+      }
+    })();
+
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      document.getElementById('btn-sound').textContent = soundEnabled ? '🔊' : '🔇';
+      if (soundEnabled) {
+        initAudio();
+        playTone(659.25, 'sine', 0.1, 0);
+      }
+    }
+
+    function playTone(freq, type, duration, delay = 0, gainVal = 0.15) {
+      if (!soundEnabled) return;
+      initAudio();
+      if (!audioCtx) return;
+      const now = audioCtx.currentTime + delay;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playSparkleClick() {
+      playTone(784, 'sine', 0.08, 0, 0.12);
+    }
+
+    function playCorrectSound() {
+      playTone(523.25, 'triangle', 0.14, 0, 0.2);
+      playTone(659.25, 'triangle', 0.14, 0.09, 0.2);
+      playTone(783.99, 'triangle', 0.14, 0.18, 0.2);
+      playTone(1046.5, 'triangle', 0.28, 0.27, 0.24);
+    }
+
+    function playWrongSound() {
+      playTone(311.13, 'sine', 0.18, 0, 0.18);
+      playTone(246.94, 'sine', 0.26, 0.14, 0.18);
+    }
+
+    // ==================== 4. 五大童話王國關卡與完整 50 題南一 6 上第 6 單元題庫 ====================
+    const REALMS = [
+      {
+        id: 'realm1',
+        name: '糖果屋餅乾工坊',
+        subtitle: '扇形構成要素、圓心角與弧長計算',
+        icon: '🏰',
+        cardBg: 'bg-[#FDF2F8]',
+        cardBorder: 'border-[#F472B6]',
+        badgeStyle: 'bg-[#FCE7F3] text-[#9D174D]',
+        description: '認識扇形的兩條半徑與弧、圓心角佔周角的幾分之幾，以及計算糖果餅乾的弧長！'
+      },
+      {
+        id: 'realm2',
+        name: '精靈森林魔法陣',
+        subtitle: '扇形周長計算（弧長 ＋ 兩條半徑）',
+        icon: '🧚‍♀️',
+        cardBg: 'bg-[#ECFDF5]',
+        cardBorder: 'border-[#34D399]',
+        badgeStyle: 'bg-[#D1FAE5] text-[#065F46]',
+        description: '練習半圓、1/4圓、120° 與 270° 扇形周長，牢記「弧長還要加上兩條半徑」的魔法口訣！'
+      },
+      {
+        id: 'realm3',
+        name: '獨角獸彩虹花園',
+        subtitle: '單一扇形面積與圓周長反推面積',
+        icon: '🦄',
+        cardBg: 'bg-[#F5F3FF]',
+        cardBorder: 'border-[#A78BFA]',
+        badgeStyle: 'bg-[#EDE9FE] text-[#5B21B6]',
+        description: '計算幾分之幾圓與圓心角扇形面積，並挑戰由圓周長先反推半徑再算花圃面積！'
+      },
+      {
+        id: 'realm4',
+        name: '騎士牧場與拴繩冒險',
+        subtitle: '建築物轉角繞繩與動物活動範圍面積',
+        icon: '🐉',
+        cardBg: 'bg-[#FFFBEB]',
+        cardBorder: 'border-[#FBBF24]',
+        badgeStyle: 'bg-[#FEF3C7] text-[#92400E]',
+        description: '破解小狗、乳牛、綿羊與駿馬拴在正方形、長方形與正三角形角落的經典繞繩面積題！'
+      },
+      {
+        id: 'realm5',
+        name: '魔鏡城堡終極試煉',
+        subtitle: '複合圖形切割填補、學力檢測與資優挑戰',
+        icon: '👑',
+        cardBg: 'bg-[#EFF6FF]',
+        cardBorder: 'border-[#60A5FA]',
+        badgeStyle: 'bg-[#DBEAFE] text-[#1E40AF]',
+        description: '精通扇形環、葉片形、填補平移法、113 學力檢測題，以及課本資優同心圓環大挑戰！'
+      }
+    ];
+
+    const QUESTIONS_50 = [
+      // ==================== 第一關：糖果屋餅乾工坊 (扇形要素與弧長, Q01-Q10) ====================
+      {
+        id: 'Q01', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 180, dLabel: '10cm', color: '#F472B6', showAngle: true, extraNote: '半圓也是扇形喔！' }),
+        question: '關於「扇形」的構成要素與性質，下列哪一個敘述是<strong>正確</strong>的？',
+        options: [
+          '扇形是由圓的兩條半徑和一段弧所圍成的圖形，半圓也是扇形',
+          '扇形只有一條半徑，而且半圓不是扇形',
+          '扇形的兩條半徑長度不一定一樣長',
+          '圓心角 180° 的圖形不能叫作扇形'
+        ],
+        answer: '扇形是由圓的兩條半徑和一段弧所圍成的圖形，半圓也是扇形',
+        hint: '課本 P.83：扇形是圓的一部分，由兩條半徑和弧所圍成；半圓的圓心角是 180°，也是 1/2 圓的扇形！',
+        explanation: '扇形由圓的兩條半徑（等長）和一段弧所圍成，半圓是 1/2 圓的扇形。'
+      },
+      {
+        id: 'Q02', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 180, dLabel: '10cm', color: '#FB7185', showAngle: false, highlightArc: true }),
+        question: `有一張直徑 10 公分的圓形糖果濾紙，請問 ${f(1, 2)} 張濾紙的<strong>弧長</strong>大約是幾公分？`,
+        options: ['15.7 公分', '25.7 公分', '31.4 公分', '7.85 公分'],
+        answer: '15.7 公分',
+        hint: '圓周長 ＝ 直徑 × 3.14 ＝ 31.4 公分，1/2 圓的弧長就是圓周長的一半！',
+        explanation: '圓周長 = 10 × 3.14 = 31.4（公分），1/2 圓的弧長 = 31.4 ÷ 2 = 15.7（公分）。'
+      },
+      {
+        id: 'Q03', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 100, rLabel: '半徑 36cm', color: '#A78BFA', showAngle: false, highlightArc: true }),
+        question: `半徑 36 公分的 ${f(5, 18)} 圓扇形餅乾，它的<strong>弧長</strong>大約是幾公分？`,
+        options: ['62.8 公分', '31.4 公分', '125.6 公分', '113.04 公分'],
+        answer: '62.8 公分',
+        hint: '先用半徑 36 × 2 × 3.14 算出圓周長，再乘以 5/18（可先約分 36 ÷ 18 ＝ 2）！',
+        explanation: '弧長 = 36 × 2 × 3.14 × 5/18 = 2 × 2 × 3.14 × 5 = 62.8（公分）。'
+      },
+      {
+        id: 'Q04', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 45, rLabel: '半徑 4m', color: '#34D399', showAngle: true, highlightArc: true }),
+        question: '一個圓心角 45°、半徑 4 公尺的扇形花壇，它的<strong>弧長</strong>大約是幾公尺？',
+        options: ['3.14 公尺', '6.28 公尺', '11.14 公尺', '12.56 公尺'],
+        answer: '3.14 公尺',
+        hint: '圓心角 45° 佔周角 360° 的 45/360 ＝ 1/8 圓，弧長 ＝ 4 × 2 × 3.14 × 1/8。',
+        explanation: '45 ÷ 360 = 1/8。弧長 = 4 × 2 × 3.14 × 1/8 = 3.14（公尺）。'
+      },
+      {
+        id: 'Q05', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 150, rLabel: '半徑 24m', color: '#FBBF24', showAngle: true, highlightArc: true }),
+        question: '一個圓心角 150°、半徑 24 公尺的扇形彩虹橋，它的<strong>弧長</strong>大約是幾公尺？',
+        options: ['62.8 公尺', '110.8 公尺', '31.4 公尺', '75.36 公尺'],
+        answer: '62.8 公尺',
+        hint: '150° ÷ 360° ＝ 5/12 圓；弧長 ＝ 24 × 2 × 3.14 × 5/12。',
+        explanation: '150 ÷ 360 = 5/12。弧長 = 24 × 2 × 3.14 × 5/12 = 2 × 2 × 3.14 × 5 = 62.8（公尺）。'
+      },
+      {
+        id: 'Q06', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 20, rLabel: '半徑 36cm', color: '#60A5FA', showAngle: false, highlightArc: true, extraNote: '1/10 圓的扇形' }),
+        question: `半徑 36 公分的 ${f(1, 10)} 圓扇形，它的<strong>弧長</strong>大約是幾公分？`,
+        options: ['22.608 公分', '11.304 公分', '45.216 公分', '94.608 公分'],
+        answer: '22.608 公分',
+        hint: '直徑 ＝ 36 × 2 ＝ 72 公分，圓周長 72 × 3.14 ＝ 226.08 公分，再乘以 1/10！',
+        explanation: '弧長 = 36 × 2 × 3.14 × 1/10 = 226.08 × 0.1 = 22.608（公分）。'
+      },
+      {
+        id: 'Q07', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 120, rLabel: '半徑 12cm', color: '#F472B6', showAngle: true, highlightArc: true }),
+        question: `半徑 12 公分的 ${f(1, 6)} 圓扇形餅乾，它的<strong>弧長</strong>大約是幾公分？`,
+        options: ['12.56 公分', '36.56 公分', '6.28 公分', '25.12 公分'],
+        answer: '12.56 公分',
+        hint: '12 × 2 × 3.14 × 1/6 ＝ 2 × 2 × 3.14 ＝ 12.56（公分）。',
+        explanation: '弧長 = 12 × 2 × 3.14 × 1/6 = 12.56（公分）。'
+      },
+      {
+        id: 'Q08', realmId: 'realm1',
+        question: '在半徑相同的扇形中，下列關於圓心角、弧長與面積的敘述，哪一個是<strong>錯誤</strong>的？',
+        options: [
+          '當圓心角變成原本的 2 倍時，弧長會變成原來的 4 倍',
+          '當圓心角變成原本的 5 倍時，扇形面積會變成原來的 5 倍',
+          '圓心角：360° ＝ 扇形弧長：圓周長 ＝ 扇形面積：圓面積',
+          '圓心角 135° 的扇形，其圓心角對周角的比值是 3/8'
+        ],
+        answer: '當圓心角變成原本的 2 倍時，弧長會變成原來的 4 倍',
+        hint: '課本 P.87 & 習作 P.60：半徑相同時，圓心角變幾倍，弧長和面積都會跟著變「幾倍」（成正比）！',
+        explanation: '圓心角變成原本的 2 倍時，弧長與面積都會變成原來的 2 倍，不是 4 倍。'
+      },
+      {
+        id: 'Q09', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 150, rLabel: '半徑 18cm', color: '#C084FC', showAngle: true }),
+        question: '一個圓心角 150° 的扇形，請問它的<strong>扇形弧長對圓周長的比值</strong>是多少？',
+        options: [f(5, 12), f(3, 8), f(1, 10), f(2, 3)],
+        answer: f(5, 12),
+        hint: '「扇形弧長：圓周長」的比值 ＝「圓心角：360°」的比值 ＝ 150 ÷ 360。',
+        explanation: '150 ÷ 360 = 150/360 = 5/12，因此扇形弧長對圓周長的比值也是 5/12。'
+      },
+      {
+        id: 'Q10', realmId: 'realm1',
+        visual: renderSectorSVG({ deg: 36, rLabel: '半徑 18cm', color: '#38BDF8', showAngle: true }),
+        question: '一個圓心角 36° 的扇形，請問它的<strong>扇形面積對圓面積的比值</strong>是多少？',
+        options: [f(1, 10), f(1, 8), f(1, 12), f(1, 6)],
+        answer: f(1, 10),
+        hint: '36° ÷ 360° ＝ 36/360 ＝ 1/10 圓！',
+        explanation: '36 ÷ 360 = 1/10，因此扇形面積對圓面積的比值是 1/10。'
+      },
+
+      // ==================== 第二關：精靈森林魔法陣 (扇形周長計算, Q11-Q20) ====================
+      {
+        id: 'Q11', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 180, dLabel: '10cm', color: '#34D399', showAngle: false }),
+        question: `直徑 10 公分的 ${f(1, 2)} 圓扇形魔法鏡，它的<strong>周長</strong>大約是幾公分？`,
+        options: ['25.7 公分', '15.7 公分', '31.4 公分', '20.7 公分'],
+        answer: '25.7 公分',
+        hint: '半圓的周長 ＝「弧長（15.7 公分）＋ 一條直徑（10 公分）」，千萬別忘記加直徑！',
+        explanation: '弧長 = 10 × 3.14 ÷ 2 = 15.7（公分），周長 = 15.7 + 10 = 25.7（公分）。'
+      },
+      {
+        id: 'Q12', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 90, dLabel: '10cm', color: '#10B981', showAngle: true }),
+        question: `直徑 10 公分的 ${f(1, 4)} 圓扇形，它的<strong>周長</strong>大約是幾公分？`,
+        options: ['17.85 公分', '7.85 公分', '12.85 公分', '25.7 公分'],
+        answer: '17.85 公分',
+        hint: '直徑 10 公分 → 半徑 5 公分！扇形周長 ＝ 弧長（7.85）＋ 5 ＋ 5。',
+        explanation: '弧長 = 10 × 3.14 ÷ 4 = 7.85（公分），半徑 = 10 ÷ 2 = 5（公分），周長 = 7.85 + 5 + 5 = 17.85（公分）。'
+      },
+      {
+        id: 'Q13', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 60, dLabel: '30cm', color: '#38BDF8', showAngle: false, extraNote: '平分成 6 份的其中 1 份' }),
+        question: '將一個直徑 30 公分的圓形壓克力板平分成 6 份，其中 1 份的<strong>扇形周長</strong>大約是幾公分？',
+        options: ['45.7 公分', '15.7 公分', '30.7 公分', '75.7 公分'],
+        answer: '45.7 公分',
+        hint: '弧長 ＝ 30 × 3.14 ÷ 6 ＝ 15.7 公分，半徑 ＝ 30 ÷ 2 ＝ 15 公分，加上兩條半徑！',
+        explanation: '弧長 = 30 × 3.14 ÷ 6 = 15.7（公分），半徑 = 15 公分，周長 = 15.7 + 15 + 15 = 45.7（公分）。'
+      },
+      {
+        id: 'Q14', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 45, dLabel: '16cm', color: '#A78BFA', showAngle: false, extraNote: '1/8 圓的扇形' }),
+        question: `直徑 16 公分的 ${f(1, 8)} 圓扇形，它的<strong>周長</strong>大約是幾公分？`,
+        options: ['22.28 公分', '6.28 公分', '14.28 公分', '38.28 公分'],
+        answer: '22.28 公分',
+        hint: '弧長 ＝ 16 × 3.14 × 1/8 ＝ 6.28 公分，半徑 ＝ 8 公分，周長 ＝ 6.28 ＋ 8 ＋ 8。',
+        explanation: '弧長 = 16 × 3.14 × 1/8 = 6.28（公分），半徑 = 16 ÷ 2 = 8（公分），周長 = 6.28 + 8 + 8 = 22.28（公分）。'
+      },
+      {
+        id: 'Q15', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 120, rLabel: '半徑 12m', color: '#F472B6', showAngle: true }),
+        question: '一個圓心角 120°、半徑 12 公尺的扇形舞台，它的<strong>周長</strong>大約是幾公尺？',
+        options: ['49.12 公尺', '25.12 公尺', '37.12 公尺', '74.24 公尺'],
+        answer: '49.12 公尺',
+        hint: '120° ÷ 360° ＝ 1/3 圓，弧長 ＝ 12 × 2 × 3.14 × 1/3 ＝ 25.12 公尺，再加上兩條半徑 12 ＋ 12！',
+        explanation: '120 ÷ 360 = 1/3。弧長 = 12 × 2 × 3.14 × 1/3 = 25.12（公尺），周長 = 25.12 + 12 + 12 = 49.12（公尺）。'
+      },
+      {
+        id: 'Q16', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 45, rLabel: '半徑 16cm', color: '#34D399', showAngle: true }),
+        question: '圓心角 45°、半徑 16 公分的扇形，它的<strong>周長</strong>大約是幾公分？',
+        options: ['44.56 公分', '12.56 公分', '28.56 公分', '25.12 公分'],
+        answer: '44.56 公分',
+        hint: '45° 是 1/8 圓，弧長 ＝ 16 × 2 × 3.14 × 1/8 ＝ 12.56 公分，再加上 16 ＋ 16。',
+        explanation: '弧長 = 16 × 2 × 3.14 × 1/8 = 12.56（公分），周長 = 12.56 + 16 + 16 = 44.56（公分）。'
+      },
+      {
+        id: 'Q17', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 270, dLabel: '20cm', color: '#FBBF24', showAngle: true }),
+        question: '圓心角 270°、直徑 20 公分的扇形，它的<strong>周長</strong>大約是幾公分？',
+        options: ['67.1 公分', '47.1 公分', '87.1 公分', '57.1 公分'],
+        answer: '67.1 公分',
+        hint: '270° ÷ 360° ＝ 3/4 圓，弧長 ＝ 20 × 3.14 × 3/4 ＝ 47.1 公分，兩條半徑合起來就是直徑 20 公分！',
+        explanation: '270 ÷ 360 = 3/4。弧長 = 20 × 3.14 × 3/4 = 47.1（公分），周長 = 47.1 + 20 = 67.1（公分）。'
+      },
+      {
+        id: 'Q18', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 135, rLabel: '半徑 20m', color: '#60A5FA', showAngle: true }),
+        question: '圓心角 135°、半徑 20 公尺的扇形，它的<strong>周長</strong>大約是幾公尺？',
+        options: ['87.1 公尺', '47.1 公尺', '67.1 公尺', '94.2 公尺'],
+        answer: '87.1 公尺',
+        hint: '135° ÷ 360° ＝ 3/8 圓，弧長 ＝ 20 × 2 × 3.14 × 3/8 ＝ 47.1 公尺，再加上兩條半徑 20 ＋ 20！',
+        explanation: '135 ÷ 360 = 3/8。弧長 = 20 × 2 × 3.14 × 3/8 = 47.1（公尺），周長 = 47.1 + 20 + 20 = 87.1（公尺）。'
+      },
+      {
+        id: 'Q19', realmId: 'realm2',
+        visual: `<svg viewBox="0 0 180 150" class="h-36"><rect x="40" y="25" width="100" height="100" fill="none" stroke="#94A3B8" stroke-dasharray="4 3" stroke-width="2"/><path d="M 40 25 L 90 25 A 50 50 0 0 1 40 75 Z" fill="#34D399" fill-opacity="0.45" stroke="#059669" stroke-width="2"/><path d="M 140 25 L 140 75 A 50 50 0 0 1 90 25 Z" fill="#34D399" fill-opacity="0.45" stroke="#059669" stroke-width="2"/><path d="M 140 125 L 90 125 A 50 50 0 0 1 140 75 Z" fill="#34D399" fill-opacity="0.45" stroke="#059669" stroke-width="2"/><path d="M 40 125 L 40 75 A 50 50 0 0 1 90 125 Z" fill="#34D399" fill-opacity="0.45" stroke="#059669" stroke-width="2"/><text x="90" y="143" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">4 個半徑 4cm 的 1/4 圓弧</text></svg>`,
+        question: '【課本 P.85 動動腦】正方形四個角落各有一個半徑 4 公分的 1/4 圓扇形，中間空白星形（塗色外圍弧線）的<strong>周長</strong>大約是幾公分？',
+        options: ['25.12 公分', '50.24 公分', '12.56 公分', '32 公分'],
+        answer: '25.12 公分',
+        hint: '4 個半徑 4 公分的 1/4 圓弧合起來，剛好是一個半徑 4 公分的「完整圓周長」！',
+        explanation: '4 個 1/4 圓弧合起來 = 1 個完整圓周長 = 4 × 2 × 3.14 = 25.12（公分）。'
+      },
+      {
+        id: 'Q20', realmId: 'realm2',
+        visual: renderSectorSVG({ deg: 90, rLabel: '半徑 ?', color: '#F472B6', showAngle: true, extraNote: '周長 214.2cm，弧長 94.2cm' }),
+        question: `【習作 P.65 綜合題】一個 ${f(1, 4)} 圓扇形的<strong>周長是 214.2 公分</strong>，<strong>弧長是 94.2 公分</strong>，請問這個扇形的<strong>面積</strong>大約是幾平方公分？`,
+        options: ['2826 平方公分', '11304 平方公分', '1413 平方公分', '5652 平方公分'],
+        answer: '2826 平方公分',
+        hint: '周長減去弧長就是兩條半徑：214.2 － 94.2 ＝ 120，所以一條半徑 ＝ 120 ÷ 2 ＝ 60 公分！',
+        explanation: '兩條半徑 = 214.2 - 94.2 = 120（公分），半徑 = 120 ÷ 2 = 60（公分）。面積 = 60 × 60 × 3.14 × 1/4 = 2826（平方公分）。'
+      },
+
+      // ==================== 第三關：獨角獸彩虹花園 (單一扇形面積與圓周長反推, Q21-Q30) ====================
+      {
+        id: 'Q21', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 60, rLabel: '半徑 30cm', color: '#A78BFA', showAngle: false, extraNote: '1/6 圓的扇形' }),
+        question: `一個半徑 30 公分的 ${f(1, 6)} 圓扇形花圃，面積大約是幾平方公分？`,
+        options: ['471 平方公分', '2826 平方公分', '942 平方公分', '31.4 平方公分'],
+        answer: '471 平方公分',
+        hint: '圓面積 ＝ 半徑 × 半徑 × 3.14，再乘以 1/6（30 × 30 × 3.14 × 1/6）。',
+        explanation: '面積 = 30 × 30 × 3.14 × 1/6 = 5 × 30 × 3.14 = 471（平方公分）。'
+      },
+      {
+        id: 'Q22', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 240, rLabel: '半徑 300m', color: '#EC4899', showAngle: true }),
+        question: '有一個半徑 300 公尺、圓心角 240° 的扇形彩虹廣場，面積大約是幾平方公尺？',
+        options: ['188400 平方公尺', '282600 平方公尺', '94200 平方公尺', '1256 平方公尺'],
+        answer: '188400 平方公尺',
+        hint: '240° ÷ 360° ＝ 2/3 圓，面積 ＝ 300 × 300 × 3.14 × 2/3。',
+        explanation: '240 ÷ 360 = 2/3。面積 = 300 × 300 × 3.14 × 2/3 = 188400（平方公尺）。'
+      },
+      {
+        id: 'Q23', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 72, rLabel: '半徑 ?', color: '#F59E0B', showAngle: true, extraNote: '整個圓周長 157 公尺' }),
+        question: '【課本 P.86 試試看】有一個圓形廣場，<strong>圓周長是 157 公尺</strong>，其中有一塊圓心角 72° 的扇形遊樂區，遊樂區的面積大約是幾平方公尺？',
+        options: ['392.5 平方公尺', '1570 平方公尺', '1962.5 平方公尺', '785 平方公尺'],
+        answer: '392.5 平方公尺',
+        hint: '先算直徑 157 ÷ 3.14 ＝ 50 公尺 → 半徑 25 公尺；72° ÷ 360° ＝ 1/5 圓！',
+        explanation: '直徑 = 157 ÷ 3.14 = 50（公尺），半徑 = 25（公尺），72 ÷ 360 = 1/5。面積 = 25 × 25 × 3.14 × 1/5 = 392.5（平方公尺）。'
+      },
+      {
+        id: 'Q24', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 72, rLabel: '半徑 50cm', color: '#34D399', showAngle: false, extraNote: '1/5 圓的扇形' }),
+        question: `半徑 50 公分的 ${f(1, 5)} 圓扇形，面積大約是幾平方公分？`,
+        options: ['1570 平方公分', '7850 平方公分', '314 平方公分', '62.8 平方公分'],
+        answer: '1570 平方公分',
+        hint: '50 × 50 × 3.14 × 1/5 ＝ 10 × 50 × 3.14 ＝ 1570。',
+        explanation: '面積 = 50 × 50 × 3.14 × 1/5 = 1570（平方公分）。'
+      },
+      {
+        id: 'Q25', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 45, rLabel: '半徑 24cm', color: '#60A5FA', showAngle: true }),
+        question: '圓心角 45°、半徑 24 公分的扇形，面積大約是幾平方公分？',
+        options: ['226.08 平方公分', '452.16 平方公分', '18.84 平方公分', '113.04 平方公分'],
+        answer: '226.08 平方公分',
+        hint: '45° 是 1/8 圓，面積 ＝ 24 × 24 × 3.14 × 1/8 ＝ 3 × 24 × 3.14。',
+        explanation: '45 ÷ 360 = 1/8。面積 = 24 × 24 × 3.14 × 1/8 = 226.08（平方公分）。'
+      },
+      {
+        id: 'Q26', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 135, dLabel: '8m', color: '#F472B6', showAngle: true }),
+        question: '圓心角 135°、<strong>直徑 8 公尺</strong>的扇形花園，面積大約是幾平方公尺？',
+        options: ['18.84 平方公尺', '75.36 平方公尺', '9.42 平方公尺', '37.68 平方公尺'],
+        answer: '18.84 平方公尺',
+        hint: '直徑 8 公尺 → 半徑 4 公尺！135° ÷ 360° ＝ 3/8 圓，面積 ＝ 4 × 4 × 3.14 × 3/8。',
+        explanation: '半徑 = 8 ÷ 2 = 4（公尺），135 ÷ 360 = 3/8。面積 = 4 × 4 × 3.14 × 3/8 = 18.84（平方公尺）。'
+      },
+      {
+        id: 'Q27', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 240, rLabel: '半徑 9cm', color: '#C084FC', showAngle: true, extraNote: '空白處為 120°' }),
+        question: '一個半徑 9 公分的圓形派，切掉圓心角 120° 後，<strong>剩下的塗色扇形</strong>面積大約是幾平方公分？',
+        options: ['169.56 平方公分', '84.78 平方公分', '254.34 平方公分', '37.68 平方公分'],
+        answer: '169.56 平方公分',
+        hint: '剩下圓心角 ＝ 360° － 120° ＝ 240°（2/3 圓），面積 ＝ 9 × 9 × 3.14 × 2/3。',
+        explanation: '360° - 120° = 240°，240 ÷ 360 = 2/3。面積 = 9 × 9 × 3.14 × 2/3 = 169.56（平方公分）。'
+      },
+      {
+        id: 'Q28', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 300, rLabel: '半徑 12m', color: '#FBBF24', showAngle: true, extraNote: '空白處為 60°' }),
+        question: '圓心角 300°、半徑 12 公尺的扇形，面積大約是幾平方公尺？',
+        options: ['376.8 平方公尺', '75.36 平方公尺', '452.16 平方公尺', '62.8 平方公尺'],
+        answer: '376.8 平方公尺',
+        hint: '300° ÷ 360° ＝ 5/6 圓，面積 ＝ 12 × 12 × 3.14 × 5/6 ＝ 2 × 12 × 3.14 × 5。',
+        explanation: '300 ÷ 360 = 5/6。面積 = 12 × 12 × 3.14 × 5/6 = 376.8（平方公尺）。'
+      },
+      {
+        id: 'Q29', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 135, rLabel: '半徑 ?', color: '#10B981', showAngle: false, extraNote: '圓周長 125.6m 的 3/8 圓' }),
+        question: `【課本 P.93】在<strong>圓周長 125.6 公尺</strong>的圓形花圃中，圍出一塊 ${f(3, 8)} 圓的扇形草地，草地面積大約是幾平方公尺？`,
+        options: ['471 平方公尺', '1884 平方公尺', '1256 平方公尺', '235.5 平方公尺'],
+        answer: '471 平方公尺',
+        hint: '半徑 ＝ 125.6 ÷ 3.14 ÷ 2 ＝ 20 公尺，面積 ＝ 20 × 20 × 3.14 × 3/8。',
+        explanation: '直徑 = 125.6 ÷ 3.14 = 40（公尺），半徑 = 20（公尺）。面積 = 20 × 20 × 3.14 × 3/8 = 471（平方公尺）。'
+      },
+      {
+        id: 'Q30', realmId: 'realm3',
+        visual: renderSectorSVG({ deg: 45, rLabel: '半徑 ?', color: '#38BDF8', showAngle: false, extraNote: '圓周長 62.8m 的 1/8 圓' }),
+        question: `【習作 P.65】在<strong>圓周長 62.8 公尺</strong>的圓形花圃中，圍出一塊 ${f(1, 8)} 圓的扇形草地，草地面積大約是幾平方公尺？`,
+        options: ['39.25 平方公尺', '157 平方公尺', '314 平方公尺', '78.5 平方公尺'],
+        answer: '39.25 平方公尺',
+        hint: '半徑 ＝ 62.8 ÷ 3.14 ÷ 2 ＝ 10 公尺，面積 ＝ 10 × 10 × 3.14 × 1/8。',
+        explanation: '半徑 = 62.8 ÷ 3.14 ÷ 2 = 10（公尺），面積 = 10 × 10 × 3.14 × 1/8 = 39.25（平方公尺）。'
+      },
+
+      // ==================== 第四關：騎士牧場與拴繩冒險 (拴繩活動面積, Q31-Q40) ====================
+      {
+        id: 'Q31', realmId: 'realm4',
+        visual: renderTetherSVG({ shape: 'square', sideLabel: '房屋 14m×14m', ropeLabel: '10m', mode: 'simple' }),
+        question: '【課本 P.88 例1】用一條長 10 公尺的繩子把一隻小狗拴在邊長 14 公尺的正方形房屋角落，小狗能活動的範圍面積大約是幾平方公尺？',
+        options: ['235.5 平方公尺', '314 平方公尺', '78.5 平方公尺', '157 平方公尺'],
+        answer: '235.5 平方公尺',
+        hint: '繩長 10m 小於邊長 14m，不會繞過轉角！活動範圍是 360°－90° ＝ 270°（3/4 圓）。',
+        explanation: '360° - 90° = 270°（3/4 圓）。活動面積 = 10 × 10 × 3.14 × 3/4 = 235.5（平方公尺）。'
+      },
+      {
+        id: 'Q32', realmId: 'realm4',
+        visual: renderTetherSVG({ shape: 'rect', sideLabel: '牛舍 10m×8m', ropeLabel: '6m', mode: 'simple' }),
+        question: '【習作 P.61】用一條長 6 公尺的繩子把一頭乳牛拴在長 10 公尺、寬 8 公尺的長方形牛舍角落，牠能吃到草的面積大約是幾平方公尺？',
+        options: ['84.78 平方公尺', '113.04 平方公尺', '28.26 平方公尺', '56.52 平方公尺'],
+        answer: '84.78 平方公尺',
+        hint: '繩長 6m 比牛舍的長(10m)和寬(8m)都短，所以是一個半徑 6m 的 3/4 圓！',
+        explanation: '面積 = 6 × 6 × 3.14 × 3/4 = 84.78（平方公尺）。'
+      },
+      {
+        id: 'Q33', realmId: 'realm4',
+        visual: renderTetherSVG({ sideLabel: '20m', side2Label: '8m', ropeLabel: '10m', mode: 'corner_wrap_rect' }),
+        question: '【課本 P.88 例2】用一條長 10 公尺的繩子把小狗拴在長 20 公尺、寬 8 公尺的長方形房屋角落，這隻狗能活動的範圍面積大約是幾平方公尺？',
+        options: ['238.64 平方公尺', '235.5 平方公尺', '248.06 平方公尺', '314 平方公尺'],
+        answer: '238.64 平方公尺',
+        hint: '大扇形：半徑 10m 的 3/4 圓（235.5）；繞過 8m 寬的轉角後，剩 10－8＝2m 變成半徑 2m 的 1/4 圓（3.14）！',
+        explanation: '大扇形：10 × 10 × 3.14 × 3/4 = 235.5；轉角小扇形：(10 - 8) = 2，2 × 2 × 3.14 × 1/4 = 3.14。合計 235.5 + 3.14 = 238.64（平方公尺）。'
+      },
+      {
+        id: 'Q34', realmId: 'realm4',
+        visual: renderTetherSVG({ sideLabel: '25m', side2Label: '12m', ropeLabel: '16m', mode: 'corner_wrap_rect' }),
+        question: '【習作 P.61】用一條長 16 公尺的繩子把綿羊拴在長 25 公尺、寬 12 公尺的長方形羊舍角落，綿羊能吃到草的面積大約是幾平方公尺？',
+        options: ['615.44 平方公尺', '602.88 平方公尺', '653.12 平方公尺', '803.84 平方公尺'],
+        answer: '615.44 平方公尺',
+        hint: '半徑 16m 的 3/4 圓（602.88）＋ 繞過 12m 轉角後半徑 (16－12)＝4m 的 1/4 圓（12.56）！',
+        explanation: '大扇形：16 × 16 × 3.14 × 3/4 = 602.88；轉角小扇形：4 × 4 × 3.14 × 1/4 = 12.56。合計 602.88 + 12.56 = 615.44（平方公尺）。'
+      },
+      {
+        id: 'Q35', realmId: 'realm4',
+        visual: renderTetherSVG({ sideLabel: '4m', ropeLabel: '6m', mode: 'double_wrap_square' }),
+        question: '【課本 P.88 補充題】用一條長 6 公尺的繩子把一頭牛拴在<strong>邊長 4 公尺的正方形穀倉</strong>角落，這頭牛能吃到的草地面積大約是幾平方公尺？',
+        options: ['91.06 平方公尺', '84.78 平方公尺', '87.92 平方公尺', '97.34 平方公尺'],
+        answer: '91.06 平方公尺',
+        hint: '正方形兩邊都只有 4m，繩子 6m 會從「兩個轉角」各繞出 6－4＝2m 的 1/4 圓（共 2 個小扇形）！',
+        explanation: '大扇形：6 × 6 × 3.14 × 3/4 = 84.78；兩側轉角各有 1 個半徑 2m 的 1/4 圓：2 × 2 × 3.14 × 1/4 × 2 = 6.28。合計 84.78 + 6.28 = 91.06（平方公尺）。'
+      },
+      {
+        id: 'Q36', realmId: 'realm4',
+        visual: renderTetherSVG({ shape: 'triangle', sideLabel: '20m', ropeLabel: '12m', mode: 'simple' }),
+        question: '【習作 P.61】用一條長 12 公尺的繩子把一匹馬拴在<strong>邊長 20 公尺的正三角形馬舍</strong>角落，這匹馬能吃到草的面積大約是幾平方公尺？',
+        options: ['376.8 平方公尺', '339.12 平方公尺', '452.16 平方公尺', '75.36 平方公尺'],
+        answer: '376.8 平方公尺',
+        hint: '正三角形每個內角是 60°，馬能活動的角度是 360°－60° ＝ 300°（5/6 圓）！',
+        explanation: '360° - 60° = 300°（5/6 圓）。面積 = 12 × 12 × 3.14 × 5/6 = 376.8（平方公尺）。'
+      },
+      {
+        id: 'Q37', realmId: 'realm4',
+        visual: renderTetherSVG({ shape: 'square', sideLabel: '木屋 10m', ropeLabel: '8m', mode: 'simple' }),
+        question: '用一條長 8 公尺的繩子把獨角獸拴在邊長 10 公尺的正方形木屋角落，獨角獸能活動的範圍面積大約是幾平方公尺？',
+        options: ['150.72 平方公尺', '200.96 平方公尺', '50.24 平方公尺', '100.48 平方公尺'],
+        answer: '150.72 平方公尺',
+        hint: '8 × 8 × 3.14 × 3/4 ＝ 16 × 3 × 3.14 ＝ 150.72。',
+        explanation: '面積 = 8 × 8 × 3.14 × 3/4 = 150.72（平方公尺）。'
+      },
+      {
+        id: 'Q38', realmId: 'realm4',
+        visual: renderTetherSVG({ sideLabel: '15m', side2Label: '6m', ropeLabel: '10m', mode: 'corner_wrap_rect' }),
+        question: '用一條長 10 公尺的繩子把小羊拴在長 15 公尺、寬 6 公尺的長方形草寮角落，小羊能吃草的面積大約是幾平方公尺？',
+        options: ['248.06 平方公尺', '235.5 平方公尺', '260.62 平方公尺', '238.64 平方公尺'],
+        answer: '248.06 平方公尺',
+        hint: '半徑 10m 的 3/4 圓（235.5）＋ 繞過 6m 轉角後半徑 (10－6)＝4m 的 1/4 圓（12.56）。',
+        explanation: '235.5 + (4 × 4 × 3.14 × 1/4) = 235.5 + 12.56 = 248.06（平方公尺）。'
+      },
+      {
+        id: 'Q39', realmId: 'realm4',
+        visual: renderTetherSVG({ sideLabel: '5m', ropeLabel: '8m', mode: 'double_wrap_square' }),
+        question: '用一條長 8 公尺的繩子把小鹿拴在<strong>邊長 5 公尺的正方形花亭</strong>角落，小鹿能活動的面積大約是幾平方公尺？',
+        options: ['164.85 平方公尺', '150.72 平方公尺', '157.785 平方公尺', '178.98 平方公尺'],
+        answer: '164.85 平方公尺',
+        hint: '半徑 8m 的 3/4 圓（150.72）＋ 兩側各繞出 1 個半徑 (8－5)＝3m 的 1/4 圓（合起來是半徑 3m 的半圓 14.13）！',
+        explanation: '大扇形：8 × 8 × 3.14 × 3/4 = 150.72；兩側小扇形合為半圓：3 × 3 × 3.14 × 1/2 = 14.13。合計 150.72 + 14.13 = 164.85（平方公尺）。'
+      },
+      {
+        id: 'Q40', realmId: 'realm4',
+        visual: renderTetherSVG({ shape: 'triangle', sideLabel: '10m', ropeLabel: '6m', mode: 'simple' }),
+        question: '用一條長 6 公尺的繩子把小馬拴在邊長 10 公尺的正三角形糧倉角落，小馬能吃草的面積大約是幾平方公尺？',
+        options: ['94.2 平方公尺', '84.78 平方公尺', '113.04 平方公尺', '18.84 平方公尺'],
+        answer: '94.2 平方公尺',
+        hint: '正三角形內角 60°，活動範圍為 300°（5/6 圓）：6 × 6 × 3.14 × 5/6。',
+        explanation: '面積 = 6 × 6 × 3.14 × 5/6 = 30 × 3.14 = 94.2（平方公尺）。'
+      },
+
+      // ==================== 第五關：魔鏡城堡終極試煉 (複合圖形、學力檢測與資優挑戰, Q41-Q50) ====================
+      {
+        id: 'Q41', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 180 155" class="h-36"><path d="M 35 130 L 35 20 A 110 110 0 0 1 145 130 L 108 130 A 73 73 0 0 0 35 57 Z" fill="#60A5FA" fill-opacity="0.45" stroke="#1D4ED8" stroke-width="2.5"/><text x="72" y="146" font-size="11" font-weight="900" fill="#1E3A8A">內半徑20，外半徑30 (1/4圓環)</text></svg>`,
+        question: '【課本 P.89 例3】一個 1/4 圓扇形環，內圓半徑 20 公分、外圓半徑 30 公分（即寬 10 公分），塗色扇形環的面積大約是幾平方公分？',
+        options: ['392.5 平方公分', '706.5 平方公分', '314 平方公分', '1570 平方公分'],
+        answer: '392.5 平方公分',
+        hint: '外扇形半徑 20＋10 ＝ 30 公分！用「大 1/4 圓面積 － 小 1/4 圓面積」。',
+        explanation: '大扇形：30 × 30 × 3.14 × 1/4 = 706.5；小扇形：20 × 20 × 3.14 × 1/4 = 314。相減 = 706.5 - 314 = 392.5（平方公分）。'
+      },
+      {
+        id: 'Q42', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 210 140" class="h-36"><path d="M 25 85 A 35 35 0 0 1 95 85 A 35 35 0 0 1 165 85 A 70 70 0 0 0 25 85 Z" fill="#FBBF24" fill-opacity="0.5" stroke="#B45309" stroke-width="2"/><path d="M 25 85 A 35 35 0 0 0 95 85 Z" fill="#FBBF24" fill-opacity="0.5" stroke="#B45309" stroke-width="2"/><text x="105" y="132" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F">半徑 10cm（填補法）</text></svg>`,
+        question: '【課本 P.89 例4】一個半徑 10 公分（直徑 20 公分）的太極波浪形複合圖形，利用「填補平移法」把凸出的半圓補進凹槽後，塗色部分的面積是多少平方公分？',
+        options: ['400 平方公分', '314 平方公分', '200 平方公分', '628 平方公分'],
+        answer: '400 平方公分',
+        hint: '把左邊凸出的小半圓填補到右邊空白的小半圓處，整個塗色部分剛好拼成一個「邊長 20 公分的正方形」！',
+        explanation: '填補後變成邊長 10 + 10 = 20（公分）的正方形，面積 = 20 × 20 = 400（平方公分）。'
+      },
+      {
+        id: 'Q43', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 170 155" class="h-36"><path d="M 35 125 L 35 25 A 100 100 0 0 1 135 125 Z" fill="#DDD6FE" stroke="#7C3AED" stroke-width="2"/><polygon points="35,125 35,25 135,125" fill="#FFFFFF" stroke="#3B2F4A" stroke-width="2"/><text x="85" y="145" text-anchor="middle" font-size="11" font-weight="900" fill="#5B21B6">1/4 圓減等腰直角△ (半徑10)</text></svg>`,
+        question: '【課本 P.90 例5】美美將一張半徑 10 公分的 1/4 圓色紙，剪去一個底和高都是 10 公分的等腰直角三角形後，剩下的弓形面積大約是幾平方公分？',
+        options: ['28.5 平方公分', '78.5 平方公分', '50 平方公分', '57 平方公分'],
+        answer: '28.5 平方公分',
+        hint: '1/4 圓面積（78.5）－ 等腰直角三角形面積（10 × 10 ÷ 2 ＝ 50）！',
+        explanation: '1/4 圓面積 = 10 × 10 × 3.14 × 1/4 = 78.5；三角形面積 = 10 × 10 ÷ 2 = 50；剩下 = 78.5 - 50 = 28.5（平方公分）。'
+      },
+      {
+        id: 'Q44', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 170 155" class="h-36"><rect x="35" y="25" width="100" height="100" fill="none" stroke="#3B2F4A" stroke-dasharray="4 3" stroke-width="2"/><path d="M 35 25 A 100 100 0 0 1 135 125 A 100 100 0 0 1 35 25 Z" fill="#F472B6" fill-opacity="0.45" stroke="#DB2777" stroke-width="2.5"/><text x="85" y="145" text-anchor="middle" font-size="11" font-weight="900" fill="#9D174D">邊長 10cm 正方形內葉片形</text></svg>`,
+        question: '【課本 P.91 例7】在邊長 10 公分的正方形內，畫出兩個半徑 10 公分的 1/4 圓重疊成中間的「葉片形（橄欖形）」，請問葉片形的面積大約是幾平方公分？',
+        options: ['57 平方公分', '43 平方公分', '21.5 平方公分', '78.5 平方公分'],
+        answer: '57 平方公分',
+        hint: '方法一：兩個 1/4 圓面積相加減去正方形（78.5 × 2 － 100 ＝ 57）；方法二：兩個弓形面積 28.5 × 2 ＝ 57！',
+        explanation: '78.5 × 2 - 100 = 157 - 100 = 57（平方公分）。'
+      },
+      {
+        id: 'Q45', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 170 155" class="h-36"><rect x="35" y="25" width="100" height="100" fill="#60A5FA" fill-opacity="0.4" stroke="#3B2F4A" stroke-width="2"/><path d="M 35 25 A 100 100 0 0 1 135 125 A 100 100 0 0 1 35 25 Z" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/><text x="85" y="145" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">正方形扣掉中間葉片 (邊長10)</text></svg>`,
+        question: '【課本 P.93】在邊長 10 公分的正方形內，扣掉中間空白的葉片形後，剩下的<strong>兩個角落塗色部分</strong>面積大約共是幾平方公分？',
+        options: ['43 平方公分', '21.5 平方公分', '57 平方公分', '78.5 平方公分'],
+        answer: '43 平方公分',
+        hint: '一個角落面積 ＝ 正方形（100）－ 1/4 圓（78.5）＝ 21.5，兩個角落就是 21.5 × 2 ＝ 43！',
+        explanation: '(100 - 78.5) × 2 = 21.5 × 2 = 43（平方公分）。'
+      },
+      {
+        id: 'Q46', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 210 145" class="h-36"><rect x="35" y="20" width="140" height="95" fill="#94A3B8" fill-opacity="0.45" stroke="#3B2F4A" stroke-width="2.5"/><path d="M 35 20 A 47.5 47.5 0 0 1 35 115 Z" fill="#FFFFFF" stroke="#3B2F4A" stroke-width="2"/><path d="M 175 20 A 47.5 47.5 0 0 0 175 115 Z" fill="#FFFFFF" stroke="#3B2F4A" stroke-width="2"/><text x="105" y="134" text-anchor="middle" font-size="11" font-weight="900" fill="#1E293B">長 30cm、寬 20cm 挖去左右兩半圓</text></svg>`,
+        question: '【113 學力檢測題・課本 P.92】長 30 公分、寬 20 公分的長方形，左右兩側各挖去一個直徑 20 公分的半圓，下面哪個算式能算出<strong>塗色面積</strong>？',
+        options: [
+          '30 × 20 － (20 ÷ 2) × (20 ÷ 2) × 3.14',
+          '30 × 20 － 20 × 20 × 3.14 ÷ 2',
+          '30 × 20 － 20 × 2 × 3.14',
+          '30 × 20 － (20 ÷ 2) × (20 ÷ 2) × 3.14 ÷ 2'
+        ],
+        answer: '30 × 20 － (20 ÷ 2) × (20 ÷ 2) × 3.14',
+        hint: '左右兩個直徑 20 公分的半圓合起來，剛好是一個半徑 (20 ÷ 2) 公分的「完整圓」！',
+        explanation: '長方形面積 30 × 20，減去兩個半圓（合為 1 個半徑 20÷2 的圓面積），算式為 30 × 20 － (20 ÷ 2) × (20 ÷ 2) × 3.14。'
+      },
+      {
+        id: 'Q47', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 230 130" class="h-32"><rect x="55" y="25" width="120" height="75" rx="37.5" fill="#FBBF24" fill-opacity="0.45" stroke="#B45309" stroke-width="2"/><rect x="65" y="35" width="100" height="55" rx="27.5" fill="#FFFFFF" stroke="#B45309" stroke-width="2"/><text x="115" y="118" text-anchor="middle" font-size="11" font-weight="900" fill="#78350F">內直徑10m，跑道寬2m，直道40m</text></svg>`,
+        question: '【習作 P.62 操場跑道】操場中間長方形直道長 40 公尺、寬 10 公尺，跑道寬 2 公尺，請問<strong>外圈塗色跑道</strong>的面積大約是幾平方公尺？',
+        options: ['235.36 平方公尺', '160 平方公尺', '75.36 平方公尺', '313.86 平方公尺'],
+        answer: '235.36 平方公尺',
+        hint: '左右兩端彎道合起來是「外半徑 7m、內半徑 5m 的同心圓環」（153.86－78.5＝75.36），再加上上下兩條直道 40×2×2＝160！',
+        explanation: '內圓半徑 = 10 ÷ 2 = 5（m），外圓半徑 = 5 + 2 = 7（m）。圓環面積 = 7×7×3.14 - 5×5×3.14 = 75.36；直道面積 = 40 × 2 × 2 = 160。合計 75.36 + 160 = 235.36（平方公尺）。'
+      },
+      {
+        id: 'Q48', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 170 155" class="h-36"><polygon points="85,20 30,115 140,115" fill="none" stroke="#3B2F4A" stroke-width="2"/><path d="M 85 20 L 57.5 67.5 A 55 55 0 0 0 112.5 67.5 Z" fill="#34D399" fill-opacity="0.5" stroke="#059669" stroke-width="2"/><path d="M 30 115 L 85 115 A 55 55 0 0 0 57.5 67.5 Z" fill="#34D399" fill-opacity="0.5" stroke="#059669" stroke-width="2"/><path d="M 140 115 L 112.5 67.5 A 55 55 0 0 0 85 115 Z" fill="#34D399" fill-opacity="0.5" stroke="#059669" stroke-width="2"/><text x="85" y="140" text-anchor="middle" font-size="11" font-weight="900" fill="#065F46">正△三頂點各為半徑 9cm 扇形</text></svg>`,
+        question: '【習作 P.64 綜合題】正三角形三個頂點各有一個半徑 9 公分的扇形（兩弧相切），請問三個塗色扇形的<strong>面積共是多少平方公分</strong>？',
+        options: ['127.17 平方公分', '254.34 平方公分', '42.39 平方公分', '84.78 平方公分'],
+        answer: '127.17 平方公分',
+        hint: '正三角形內角和是 60° × 3 ＝ 180°，三個扇形剛好可以拼成一個半徑 9 公分的「半圓」！',
+        explanation: '60° × 3 = 180°（1/2 圓）。面積 = 9 × 9 × 3.14 × 1/2 = 127.17（平方公分）。'
+      },
+      {
+        id: 'Q49', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 170 155" class="h-36"><rect x="35" y="25" width="100" height="100" fill="#60A5FA" fill-opacity="0.4" stroke="#3B2F4A" stroke-width="2"/><path d="M 35 75 A 50 50 0 0 0 85 25 L 135 25 A 100 100 0 0 1 35 125 Z" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="2"/><text x="85" y="145" text-anchor="middle" font-size="11" font-weight="900" fill="#1E3A8A">邊長 8cm 正方形挖去 1/4 圓環</text></svg>`,
+        question: '【習作 P.64 綜合題】邊長 8 公分的正方形中，左上角留半徑 4 公分的 1/4 圓，右下角留「正方形減去半徑 8 公分 1/4 圓」的角落，塗色面積共是幾平方公分？',
+        options: ['26.32 平方公分', '50.24 平方公分', '13.76 平方公分', '12.56 平方公分'],
+        answer: '26.32 平方公分',
+        hint: '正方形（64）－ 半徑 8 的 1/4 圓（50.24）＋ 半徑 4 的 1/4 圓（12.56）！',
+        explanation: '64 - (8 × 8 × 3.14 × 1/4) + (4 × 4 × 3.14 × 1/4) = 64 - 50.24 + 12.56 = 26.32（平方公分）。'
+      },
+      {
+        id: 'Q50', realmId: 'realm5',
+        visual: `<svg viewBox="0 0 175 155" class="h-36"><circle cx="87" cy="75" r="55" fill="#67E8F9" fill-opacity="0.45" stroke="#3B2F4A" stroke-width="2"/><path d="M 87 75 L 32 75 A 55 55 0 0 0 87 130 Z" fill="#FFFFFF" stroke="#3B2F4A" stroke-width="2"/><circle cx="87" cy="75" r="22" fill="#FFFFFF" stroke="#3B2F4A" stroke-width="2"/><path d="M 87 75 L 65 75 A 22 22 0 0 0 87 97 Z" fill="#67E8F9" stroke="#3B2F4A" stroke-width="2"/><line x1="87" y1="20" x2="87" y2="130" stroke="#3B2F4A" stroke-width="1.5"/><line x1="32" y1="75" x2="142" y2="75" stroke="#3B2F4A" stroke-width="1.5"/><text x="87" y="147" text-anchor="middle" font-size="11" font-weight="900" fill="#0E7490">白色區域面積 66 cm²，求大圓面積</text></svg>`,
+        question: '【課本 P.92 資優挑戰題】同心圓中，外面 3/4 圓環的面積是裡面 1/4 小圓面積的 24 倍。若圖中<strong>白色區域的面積大約是 66 平方公分</strong>，請問<strong>大圓面積</strong>大約是多少平方公分？',
+        options: ['216 平方公分', '192 平方公分', '240 平方公分', '144 平方公分'],
+        answer: '216 平方公分',
+        hint: '把 1/4 小圓面積當作 1 份：外面 3/4 圓環 ＝ 24 份（整個大圓環 ＝ 32 份），白色區域 ＝ 3 個 1/4 小圓(3份) ＋ 1 個 1/4 圓環(8份) ＝ 11 份！',
+        explanation: '設 1/4 小圓 = 1 份，則大圓環 = 24 ÷ 3/4 = 32 份，整個大圓 = 32 + 4 = 36 份。白色區域佔 3 + 8 = 11 份（66 cm²），1 份 = 66 ÷ 11 = 6 cm²，大圓面積 = 6 × 36 = 216（平方公分）。'
+      }
+    ];
+
+    // ==================== 5. 遊戲狀態與 localStorage 自動保存 ====================
+    const STORAGE_KEY = 'fairy_sector_50q_state_v1';
+
+    let state = {
+      studentClass: '',
+      studentSeat: '',
+      studentName: '',
+      avatar: '🍰',
+      solvedIds: [],
+      mistakes: {} // { [qId]: { id, wrongCount, lastWrongOption, updatedAt } }
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+          if (state.studentClass) document.getElementById('input-class').value = state.studentClass;
+          if (state.studentSeat) document.getElementById('input-seat').value = state.studentSeat;
+          if (state.studentName) document.getElementById('input-name').value = state.studentName;
+          if (state.avatar) selectAvatar(state.avatar, true);
+        }
+      } catch (e) {
+        console.warn('讀取進度失敗:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('儲存進度失敗:', e);
+      }
+    }
+
+    const session = {
+      mode: 'realm',
+      realmId: 'realm1',
+      queue: [],
+      index: 0,
+      shuffledOptions: [],
+      answered: false
+    };
+
+    // ==================== 6. 畫面切換與提示訊息 ====================
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      document.getElementById('toast-text').textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    function switchScreen(screenId) {
+      ['screen-welcome', 'screen-map', 'screen-quiz', 'screen-certificate'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(screenId).classList.remove('hidden');
+
+      const showTools = screenId !== 'screen-welcome';
+      ['nav-hero-badge', 'btn-grimoire', 'btn-scratchpad'].forEach(id => {
+        const el = document.getElementById(id);
+        if (showTools) {
+          el.classList.remove('hidden');
+          el.classList.add('flex');
+        } else {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }
+      });
+      updateNavBadges();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHomeOrMap() {
+      if (!state.studentName) return;
+      returnToMap();
+    }
+
+    function updateNavBadges() {
+      document.getElementById('nav-avatar').textContent = state.avatar;
+      document.getElementById('nav-hero-name').textContent =
+        `${state.studentClass}${state.studentSeat ? state.studentSeat + '號' : ''} ${state.studentName}`.trim();
+      document.getElementById('nav-solved-count').textContent = state.solvedIds.length;
+
+      const mistakeCount = Object.keys(state.mistakes).length;
+      document.getElementById('grimoire-badge-count').textContent = mistakeCount;
+      const mapMistakeEl = document.getElementById('map-mistake-count');
+      if (mapMistakeEl) mapMistakeEl.textContent = mistakeCount;
+    }
+
+    // ==================== 7. 童話夥伴選擇與登島 ====================
+    function selectAvatar(emoji, silent = false) {
+      if (!silent) playSparkleClick();
+      state.avatar = emoji;
+      document.querySelectorAll('.avatar-card').forEach(btn => {
+        const active = btn.dataset.avatar === emoji;
+        const iconSpan = btn.querySelector('span');
+        if (active) {
+          btn.classList.remove('border-[#CBD5E1]');
+          btn.classList.add('border-[#EC4899]', 'ring-4', 'ring-[#F472B6]/40');
+          iconSpan.classList.add('animate-fairy');
+        } else {
+          btn.classList.add('border-[#CBD5E1]');
+          btn.classList.remove('border-[#EC4899]', 'ring-4', 'ring-[#F472B6]/40');
+          iconSpan.classList.remove('animate-fairy');
+        }
+      });
+    }
+
+    function enterKingdomMap() {
+      initAudio();
+      const cls = document.getElementById('input-class').value.trim();
+      const seat = document.getElementById('input-seat').value.trim();
+      const name = document.getElementById('input-name').value.trim();
+
+      state.studentClass = cls || '六年級';
+      state.studentSeat = seat;
+      state.studentName = name || '星願勇者';
+      saveState();
+
+      playCorrectSound();
+      renderKingdomMap();
+      switchScreen('screen-map');
+    }
+
+    // ==================== 8. 五大童話王國地圖渲染 ====================
+    function getRealmStars(solvedCnt) {
+      if (solvedCnt === 10) return 3;
+      if (solvedCnt >= 7) return 2;
+      if (solvedCnt >= 4) return 1;
+      return 0;
+    }
+
+    function renderKingdomMap() {
+      updateNavBadges();
+      const solvedTotal = state.solvedIds.length;
+      const pct = Math.round((solvedTotal / 50) * 100);
+
+      document.getElementById('map-avatar').textContent = state.avatar;
+      document.getElementById('map-greeting').textContent =
+        `${state.studentName} 勇者，已點亮 ${solvedTotal} / 50 顆幾何星願！`;
+      document.getElementById('kingdom-solved-num').textContent = solvedTotal;
+      document.getElementById('kingdom-mastery-pct').textContent = `${pct}%`;
+      document.getElementById('kingdom-progress-bar').style.width = `${pct}%`;
+
+      const grid = document.getElementById('kingdoms-grid');
+      grid.innerHTML = '';
+
+      REALMS.forEach((realm, idx) => {
+        const rQs = QUESTIONS_50.filter(q => q.realmId === realm.id);
+        const solvedInRealm = rQs.filter(q => state.solvedIds.includes(q.id)).length;
+        const mistakeInRealm = rQs.filter(q => state.mistakes[q.id]).length;
+        const stars = getRealmStars(solvedInRealm);
+        const starsHtml = [1, 2, 3].map(s =>
+          `<span class="text-xl ${s <= stars ? 'opacity-100' : 'opacity-25 grayscale'}">⭐</span>`
+        ).join('');
+
+        const card = document.createElement('div');
+        card.className = `${realm.cardBg} rounded-[2rem] border-4 ${realm.cardBorder} p-5 shadow-lg flex flex-col justify-between transition-transform hover:-translate-y-1`;
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-3">
+              <div class="w-16 h-16 rounded-2xl bg-white border-2 ${realm.cardBorder} flex items-center justify-center text-4xl shadow-xs">
+                ${realm.icon}
+              </div>
+              <div class="text-right">
+                <div class="inline-flex items-center gap-0.5 bg-white px-2.5 py-0.5 rounded-full border border-black/10">
+                  ${starsHtml}
+                </div>
+                <div class="text-xs font-black text-[#4C1D95] mt-1">
+                  進度：${solvedInRealm} / 10 題
+                </div>
+                ${mistakeInRealm > 0
+                  ? `<div class="text-xs font-black text-[#DB2777] mt-0.5">📖 封印錯題：${mistakeInRealm} 題</div>`
+                  : '<div class="text-xs font-bold text-[#059669] mt-0.5">✨ 魔法書無錯題</div>'}
+              </div>
+            </div>
+
+            <span class="inline-block ${realm.badgeStyle} text-xs font-black px-3 py-1 rounded-full mb-1.5">
+              關卡 ${idx + 1}・${realm.subtitle}
+            </span>
+            <h3 class="text-xl font-black text-[#3B2F4A] mb-1.5">${realm.name}</h3>
+            <p class="text-sm font-bold text-[#5B4B6A] leading-relaxed mb-4">
+              ${realm.description}
+            </p>
+          </div>
+
+          <button onclick="startRealmPractice('${realm.id}')"
+            class="btn-magic w-full py-3.5 rounded-2xl bg-white hover:bg-[#FAF8FF] text-[#4C1D95] border-3 ${realm.cardBorder} font-black text-base sm:text-lg flex items-center justify-center gap-2">
+            <span>🪄</span>
+            <span>${solvedInRealm === 10 ? '再次挑戰本關 10 題' : '進入王國試煉 (10題)'}</span>
+          </button>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function returnToMap() {
+      playSparkleClick();
+      renderKingdomMap();
+      switchScreen('screen-map');
+    }
+
+    // ==================== 9. 答題核心邏輯（單關 / 全50題 / 錯題淨化特訓） ====================
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function startRealmPractice(realmId) {
+      playSparkleClick();
+      const realm = REALMS.find(r => r.id === realmId);
+      session.mode = 'realm';
+      session.realmId = realmId;
+      session.queue = QUESTIONS_50.filter(q => q.realmId === realmId);
+      session.index = 0;
+
+      document.getElementById('quiz-realm-icon').textContent = realm.icon;
+      document.getElementById('quiz-realm-title').textContent = realm.name;
+      document.getElementById('quiz-realm-sub').textContent = realm.subtitle;
+
+      switchScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function startAll50Practice() {
+      playSparkleClick();
+      session.mode = 'all50';
+      session.queue = [...QUESTIONS_50];
+      session.index = 0;
+
+      document.getElementById('quiz-realm-icon').textContent = '⚔️';
+      document.getElementById('quiz-realm-title').textContent = '星願王國・全 50 題幾何總試煉';
+      document.getElementById('quiz-realm-sub').textContent = '依序挑戰五大童話王國全部 50 道精選題目';
+
+      switchScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function startGrimoirePractice(filterRealmId = 'all') {
+      const mistakeIds = Object.keys(state.mistakes);
+      let targetQs = QUESTIONS_50.filter(q => mistakeIds.includes(q.id));
+      if (filterRealmId !== 'all') {
+        targetQs = targetQs.filter(q => q.realmId === filterRealmId);
+      }
+
+      if (targetQs.length === 0) {
+        playCorrectSound();
+        showToast('🎉 目前錯題魔法書裡沒有待淨化的題目喔！');
+        return;
+      }
+
+      closeGrimoireModal();
+      playSparkleClick();
+      session.mode = 'grimoire';
+      session.queue = shuffleArray(targetQs);
+      session.index = 0;
+
+      document.getElementById('quiz-realm-icon').textContent = '📖';
+      document.getElementById('quiz-realm-title').textContent = '錯題魔法書・淨化特訓模式';
+      document.getElementById('quiz-realm-sub').textContent = '答對即解除封印並自動移出錯題魔法書！';
+
+      switchScreen('screen-quiz');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qData = session.queue[session.index];
+      const realmInfo = REALMS.find(r => r.id === qData.realmId);
+      session.answered = false;
+      session.shuffledOptions = shuffleArray(qData.options);
+
+      document.getElementById('quiz-counter-badge').textContent =
+        `第 ${session.index + 1} / ${session.queue.length} 題`;
+      document.getElementById('quiz-q-tag').textContent =
+        `${qData.id}・${realmInfo.icon} ${realmInfo.name}`;
+
+      const mRecord = state.mistakes[qData.id];
+      const warnEl = document.getElementById('quiz-mistake-warning');
+      if (mRecord) {
+        warnEl.textContent = `📖 錯題魔法書紀錄（累計錯 ${mRecord.wrongCount} 次）`;
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
+
+      const visualEl = document.getElementById('quiz-visual');
+      if (qData.visual) {
+        visualEl.innerHTML = qData.visual;
+        visualEl.classList.remove('hidden');
+      } else {
+        visualEl.innerHTML = '';
+        visualEl.classList.add('hidden');
+      }
+
+      document.getElementById('quiz-question-text').innerHTML = qData.question;
+      document.getElementById('hint-box').classList.add('hidden');
+      document.getElementById('hint-text').innerHTML = qData.hint;
+      document.getElementById('feedback-box').classList.add('hidden');
+
+      const optionsEl = document.getElementById('quiz-options');
+      const labels = ['A', 'B', 'C', 'D'];
+      optionsEl.innerHTML = session.shuffledOptions.map((optHtml, idx) => `
+        <button type="button" onclick="handleOptionSelect(${idx})"
+          class="option-btn btn-magic w-full text-left p-4 sm:p-5 rounded-2xl bg-[#FAF8FF] hover:bg-[#F3E8FF] border-3 border-[#DDD6FE] font-black text-base sm:text-xl text-[#3B2F4A] flex items-center gap-3.5">
+          <span class="w-10 h-10 rounded-xl bg-[#7C3AED] text-white flex items-center justify-center text-base font-black shrink-0 opt-badge">
+            ${labels[idx]}
+          </span>
+          <span class="leading-relaxed">${optHtml}</span>
+        </button>
+      `).join('');
+    }
+
+    function toggleHint() {
+      playSparkleClick();
+      document.getElementById('hint-box').classList.toggle('hidden');
+    }
+
+    function handleOptionSelect(optIdx) {
+      if (session.answered) return;
+      session.answered = true;
+
+      const qData = session.queue[session.index];
+      const chosenHtml = session.shuffledOptions[optIdx];
+      const isCorrect = chosenHtml === qData.answer;
+
+      const btns = document.querySelectorAll('.option-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (session.shuffledOptions[i] === qData.answer) {
+          b.classList.remove('bg-[#FAF8FF]', 'border-[#DDD6FE]');
+          b.classList.add('bg-[#ECFDF5]', 'border-[#10B981]', 'text-[#065F46]');
+          b.querySelector('.opt-badge').classList.replace('bg-[#7C3AED]', 'bg-[#10B981]');
+        }
+      });
+
+      const feedbackBox = document.getElementById('feedback-box');
+      const nextBtnText = document.getElementById('btn-next-q-text');
+      const isLast = session.index === session.queue.length - 1;
+
+      if (isCorrect) {
+        playCorrectSound();
+        if (!state.solvedIds.includes(qData.id)) {
+          state.solvedIds.push(qData.id);
+        }
+
+        let purifiedMsg = '';
+        if (state.mistakes[qData.id]) {
+          delete state.mistakes[qData.id];
+          purifiedMsg = ' ✨ 魔法淨化成功！（已自動從錯題魔法書移除）';
+          showToast('✨ 魔法淨化成功！此題已解除封印並移出錯題書！');
+        }
+        saveState();
+        updateNavBadges();
+
+        feedbackBox.className = 'mt-5 rounded-3xl border-3 border-[#10B981] bg-[#ECFDF5] p-4 sm:p-5 animate-pop';
+        document.getElementById('feedback-emoji').textContent = '🎉';
+        document.getElementById('feedback-title').textContent = `答對了！太棒了！${purifiedMsg}`;
+        document.getElementById('feedback-title').className = 'text-lg sm:text-xl font-black text-[#065F46] mb-1';
+        document.getElementById('feedback-explanation').innerHTML = `【詳細算式解析】${qData.explanation}`;
+      } else {
+        playWrongSound();
+        const clickedBtn = btns[optIdx];
+        clickedBtn.classList.remove('bg-[#FAF8FF]', 'border-[#DDD6FE]');
+        clickedBtn.classList.add('bg-[#FDF2F8]', 'border-[#EC4899]', 'text-[#9D174D]', 'animate-shake');
+        clickedBtn.querySelector('.opt-badge').classList.replace('bg-[#7C3AED]', 'bg-[#EC4899]');
+
+        const prevMistake = state.mistakes[qData.id];
+        state.mistakes[qData.id] = {
+          id: qData.id,
+          wrongCount: prevMistake ? prevMistake.wrongCount + 1 : 1,
+          lastWrongOption: chosenHtml,
+          updatedAt: Date.now()
+        };
+        saveState();
+        updateNavBadges();
+
+        feedbackBox.className = 'mt-5 rounded-3xl border-3 border-[#EC4899] bg-[#FDF2F8] p-4 sm:p-5 animate-pop';
+        document.getElementById('feedback-emoji').textContent = '📖';
+        document.getElementById('feedback-title').textContent =
+          `答錯囉！已自動封印進「📖 錯題魔法書」（累計錯 ${state.mistakes[qData.id].wrongCount} 次）`;
+        document.getElementById('feedback-title').className = 'text-lg sm:text-xl font-black text-[#9D174D] mb-1';
+        document.getElementById('feedback-explanation').innerHTML = `【詳細算式解析】${qData.explanation}`;
+      }
+
+      nextBtnText.textContent = isLast ? '完成本輪試煉' : '下一題';
+    }
+
+    function nextQuestion() {
+      playSparkleClick();
+      if (session.index < session.queue.length - 1) {
+        session.index += 1;
+        renderQuestion();
+      } else {
+        if (session.mode === 'grimoire') {
+          const remaining = Object.keys(state.mistakes).length;
+          showToast(remaining === 0 ? '🎊 恭喜！錯題魔法書的封印已全部淨化！' : `本輪特訓結束，魔法書還剩 ${remaining} 題待淨化！`);
+        } else {
+          showToast('✨ 試煉完成！星願進度已自動保存！');
+        }
+        returnToMap();
+      }
+    }
+
+    // ==================== 10. 📖 錯題魔法書 (Error Grimoire Modal) ====================
+    let currentGrimoireFilter = 'all';
+
+    function openGrimoireModal() {
+      playSparkleClick();
+      currentGrimoireFilter = 'all';
+      renderGrimoireModal();
+      document.getElementById('grimoire-modal').classList.remove('hidden');
+    }
+
+    function closeGrimoireModal() {
+      playSparkleClick();
+      document.getElementById('grimoire-modal').classList.add('hidden');
+    }
+
+    function setGrimoireFilter(filterKey) {
+      playSparkleClick();
+      currentGrimoireFilter = filterKey;
+      renderGrimoireModal();
+    }
+
+    function renderGrimoireModal() {
+      const mistakeIds = Object.keys(state.mistakes);
+      document.getElementById('modal-mistake-total').textContent = mistakeIds.length;
+
+      const startBtn = document.getElementById('modal-btn-start-practice');
+      startBtn.disabled = mistakeIds.length === 0;
+      startBtn.onclick = () => startGrimoirePractice(currentGrimoireFilter);
+
+      const tabsEl = document.getElementById('grimoire-filter-tabs');
+      const filterItems = [{ id: 'all', label: `全部王國 (${mistakeIds.length})` }];
+      REALMS.forEach(r => {
+        const cnt = QUESTIONS_50.filter(q => q.realmId === r.id && state.mistakes[q.id]).length;
+        filterItems.push({ id: r.id, label: `${r.icon} ${r.name} (${cnt})` });
+      });
+
+      tabsEl.innerHTML = filterItems.map(item => `
+        <button type="button" onclick="setGrimoireFilter('${item.id}')"
+          class="px-3 py-1.5 rounded-xl font-black text-xs whitespace-nowrap transition-all ${
+            currentGrimoireFilter === item.id
+              ? 'bg-[#EC4899] text-white shadow-xs'
+              : 'bg-white text-[#9D174D] border border-[#FBCFE8] hover:bg-[#FDF2F8]'
+          }">
+          ${item.label}
+        </button>
+      `).join('');
+
+      let listQs = QUESTIONS_50.filter(q => state.mistakes[q.id]);
+      if (currentGrimoireFilter !== 'all') {
+        listQs = listQs.filter(q => q.realmId === currentGrimoireFilter);
+      }
+
+      const container = document.getElementById('grimoire-list-container');
+      if (listQs.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-12">
+            <div class="text-6xl mb-3">✨📖✨</div>
+            <h4 class="text-xl font-black text-[#4C1D95] mb-1">目前這個分類沒有封印中的錯題喔！</h4>
+            <p class="text-sm font-bold text-[#6B5B7B]">答錯的題目會自動收入錯題魔法書，讓你隨時開啟特訓並淨化！</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = listQs.map(q => {
+        const rec = state.mistakes[q.id];
+        const realm = REALMS.find(r => r.id === q.realmId);
+        return `
+          <div class="bg-white rounded-3xl border-3 border-[#FBCFE8] p-4 sm:p-5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <div class="flex items-center gap-2">
+                <span class="bg-[#FCE7F3] text-[#9D174D] font-black text-xs px-3 py-1 rounded-full">
+                  ${q.id}・${realm.icon} ${realm.name}
+                </span>
+                <span class="bg-[#EC4899] text-white font-black text-xs px-2.5 py-1 rounded-full">
+                  錯 ${rec.wrongCount} 次
+                </span>
+              </div>
+              <button type="button" onclick="removeSingleMistake('${q.id}')"
+                class="text-xs font-bold text-[#6B7280] hover:text-[#10B981] underline">
+                ✔️ 已完全學會，解除封印
+              </button>
+            </div>
+
+            ${q.visual ? `<div class="mb-3 flex justify-center bg-[#FAF8FF] rounded-2xl p-2 border border-[#E9D5FF]">${q.visual}</div>` : ''}
+
+            <div class="text-base sm:text-lg font-black text-[#3B2F4A] leading-loose mb-3">
+              ${q.question}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-3 text-xs sm:text-sm font-bold">
+              <div class="bg-[#FDF2F8] border border-[#F9A8D4] text-[#9D174D] p-2.5 rounded-xl">
+                ❌ 最近誤選：${rec.lastWrongOption}
+              </div>
+              <div class="bg-[#ECFDF5] border border-[#6EE7B7] text-[#065F46] p-2.5 rounded-xl">
+                ✅ 正確答案：${q.answer}
+              </div>
+            </div>
+
+            <div class="bg-[#FAF8FF] border border-[#DDD6FE] rounded-2xl p-3 text-xs sm:text-sm font-bold text-[#4C1D95] leading-relaxed">
+              🪄 魔法解析：${q.explanation}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function removeSingleMistake(qId) {
+      playCorrectSound();
+      delete state.mistakes[qId];
+      saveState();
+      updateNavBadges();
+      renderGrimoireModal();
+      showToast(`✨ 已解除 ${qId} 的封印！`);
+    }
+
+    function copyMistakesSummary() {
+      const mistakeIds = Object.keys(state.mistakes);
+      if (mistakeIds.length === 0) {
+        showToast('目前錯題魔法書裡沒有錯題喔！');
+        return;
+      }
+      const lines = [`【${state.studentClass} ${state.studentSeat ? state.studentSeat + '號' : ''} ${state.studentName} 扇形的周長和面積錯題清單】`];
+      QUESTIONS_50.filter(q => state.mistakes[q.id]).forEach(q => {
+        const plainQ = q.question.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        const plainAns = q.answer.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+        lines.push(`• ${q.id}（錯 ${state.mistakes[q.id].wrongCount} 次）：${plainQ} → 正解：${plainAns}`);
+      });
+
+      const ta = document.createElement('textarea');
+      ta.value = lines.join('\n');
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('📋 已複製錯題清單文字！');
+    }
+
+    // ==================== 11. 👑 星願童話王國幾何勇者證書 ====================
+    function openCertificate() {
+      playCorrectSound();
+      const solvedTotal = state.solvedIds.length;
+      const accuracyPct = Math.round((solvedTotal / 50) * 100);
+      const mistakeTotal = Object.keys(state.mistakes).length;
+
+      document.getElementById('cert-avatar').textContent = state.avatar;
+      document.getElementById('cert-class-seat').textContent =
+        `${state.studentClass} ${state.studentSeat ? state.studentSeat + '號' : ''}`.trim();
+      document.getElementById('cert-name').textContent = state.studentName;
+
+      const today = new Date();
+      document.getElementById('cert-date').textContent =
+        `${today.getFullYear()}/${String(today.getMonth() + 1).padStart(2, '0')}/${String(today.getDate()).padStart(2, '0')}`;
+      document.getElementById('cert-mistake-num').textContent = mistakeTotal;
+      document.getElementById('cert-solved').textContent = solvedTotal;
+      document.getElementById('cert-accuracy-pct').textContent = `${accuracyPct}%`;
+
+      let rank = '🌱 見習幾何學徒';
+      if (solvedTotal === 50 && mistakeTotal === 0) rank = '👑 傳說級星願幾何大魔導師';
+      else if (solvedTotal >= 40) rank = '🏆 皇家聖殿幾何騎士長';
+      else if (solvedTotal >= 25) rank = '⭐ 優秀童話幾何冒險家';
+      document.getElementById('cert-rank').textContent = rank;
+
+      const listEl = document.getElementById('cert-realms-list');
+      listEl.innerHTML = REALMS.map(r => {
+        const rQs = QUESTIONS_50.filter(q => q.realmId === r.id);
+        const solvedCnt = rQs.filter(q => state.solvedIds.includes(q.id)).length;
+        const realmMastery = Math.round((solvedCnt / rQs.length) * 100);
+        const mistakeCnt = rQs.filter(q => state.mistakes[q.id]).length;
+        const stars = getRealmStars(solvedCnt);
+        const starsStr = '⭐'.repeat(stars) + '☆'.repeat(3 - stars);
+
+        return `
+          <div class="flex items-center justify-between bg-[#FAF8FF] border-2 border-[#DDD6FE] px-4 py-2.5 rounded-2xl">
+            <div class="flex items-center gap-2.5">
+              <span class="text-2xl">${r.icon}</span>
+              <div>
+                <div class="font-black text-sm sm:text-base text-[#4C1D95]">${r.name} <span class="text-xs">${starsStr}</span></div>
+                <div class="text-xs font-bold text-[#7C3AED]">${r.subtitle}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-black text-sm sm:text-base text-[#4C1D95]">掌握度 ${realmMastery}%（${solvedCnt}/10）</div>
+              <div class="text-xs font-bold ${mistakeCnt > 0 ? 'text-[#DB2777]' : 'text-[#059669]'}">
+                ${mistakeCnt > 0 ? `錯題剩 ${mistakeCnt} 題` : '✔ 錯題已淨化'}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      switchScreen('screen-certificate');
+    }
+
+    // ==================== 12. ✏️ 平板魔法羊皮紙計算畫布 (顏色 + 粗細 + 橡皮擦 + 清除) ====================
+    const canvas = document.getElementById('scratchpad-canvas');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let penColor = '#5B21B6';
+    let penWidth = 3;
+    let isEraser = false;
+    let lastX = 0;
+    let lastY = 0;
+
+    function setPenColor(color, btnId) {
+      playSparkleClick();
+      isEraser = false;
+      penColor = color;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('ring-3', 'ring-[#F59E0B]'));
+      const el = document.getElementById(btnId);
+      if (el) el.classList.add('ring-3', 'ring-[#F59E0B]');
+    }
+
+    function setPenSize(size, btnId) {
+      playSparkleClick();
+      isEraser = false;
+      penWidth = size;
+      document.querySelectorAll('.size-btn').forEach(b => {
+        b.classList.remove('bg-[#FEF3C7]', 'border-[#F59E0B]', 'text-[#92400E]');
+        b.classList.add('bg-white', 'border-gray-300', 'text-[#3B2F4A]');
+      });
+      const el = document.getElementById(btnId);
+      if (el) {
+        el.classList.remove('bg-white', 'border-gray-300', 'text-[#3B2F4A]');
+        el.classList.add('bg-[#FEF3C7]', 'border-[#F59E0B]', 'text-[#92400E]');
+      }
+    }
+
+    function activateEraser() {
+      playSparkleClick();
+      isEraser = true;
+      document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('ring-3', 'ring-[#F59E0B]'));
+      document.getElementById('tool-eraser').classList.add('ring-3', 'ring-[#F59E0B]');
+    }
+
+    function resizeScratchpad() {
+      const container = document.getElementById('scratchpad-container');
+      if (!container) return;
+      const rect = container.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      const tempImg = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      ctx.putImageData(tempImg, 0, 0);
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+
+    function toggleScratchpad() {
+      playSparkleClick();
+      const modal = document.getElementById('scratchpad-modal');
+      if (modal.classList.contains('hidden')) {
+        modal.classList.remove('hidden');
+        setTimeout(resizeScratchpad, 30);
+      } else {
+        modal.classList.add('hidden');
+      }
+    }
+
+    function clearScratchpad() {
+      playSparkleClick();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      if (e.touches && e.touches.length > 0) {
+        return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top };
+      }
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    function startDraw(e) {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getCanvasPos(e);
+      lastX = pos.x;
+      lastY = pos.y;
+    }
+
+    function moveDraw(e) {
+      if (!isDrawing) return;
+      e.preventDefault();
+      const pos = getCanvasPos(e);
+
+      if (isEraser) {
+        ctx.globalCompositeOperation = 'destination-out';
+        ctx.lineWidth = 22;
+      } else {
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.strokeStyle = penColor;
+        ctx.lineWidth = penWidth;
+      }
+
+      ctx.beginPath();
+      ctx.moveTo(lastX, lastY);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+      lastX = pos.x;
+      lastY = pos.y;
+    }
+
+    function endDraw() {
+      isDrawing = false;
+      ctx.globalCompositeOperation = 'source-over';
+    }
+
+    canvas.addEventListener('mousedown', startDraw);
+    canvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+    canvas.addEventListener('touchstart', startDraw, { passive: false });
+    canvas.addEventListener('touchmove', moveDraw, { passive: false });
+    canvas.addEventListener('touchend', endDraw);
+    window.addEventListener('resize', () => {
+      if (!document.getElementById('scratchpad-modal').classList.contains('hidden')) {
+        resizeScratchpad();
+      }
+    });
+
+    loadSavedState();
+  </script>
+</body>
+</html>
